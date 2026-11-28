@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const LEAFLET_CORE_RE = /node_modules[\\/]leaflet[\\/]/;
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -13,9 +15,7 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
+          if (error) return;
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
@@ -44,10 +44,7 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
-            if (
-              !id.endsWith('.css') &&
-              (id.includes('node_modules/leaflet') || id.includes('node_modules/react-leaflet'))
-            ) {
+            if (!id.endsWith('.css') && LEAFLET_CORE_RE.test(id)) {
               return 'vendor-leaflet';
             }
             return undefined;

@@ -1,9 +1,9 @@
-import NumberFlow from "@number-flow/react";
 import { ArrowsClockwise, Info } from "@phosphor-icons/react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { AiActionPlanResponse, DeterministicImpactBundle } from "../../types/plan";
+import { AnimatedMetricValue } from "../common/AnimatedMetricValue";
 
 interface DailyRoutineSectionProps {
   dict: UiDictionary;
@@ -25,7 +25,8 @@ export function DailyRoutineSection({
   onRefreshPlan,
 }: DailyRoutineSectionProps) {
   return (
-    <div className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
+    <Tooltip.Provider delayDuration={200}>
+      <div className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="routine-heading" className="font-display text-2xl text-[#141615]">
@@ -79,7 +80,7 @@ export function DailyRoutineSection({
             </Tooltip.Root>
           </div>
           <div className="mt-1.5 font-telemetry text-2xl font-semibold text-[#1E6B4F]">
-            <NumberFlow value={impact.commuteSwap.dailyCo2SavedGrams} /> g
+            <AnimatedMetricValue value={impact.commuteSwap.dailyCo2SavedGrams} /> g
           </div>
           <div className="mt-0.5 font-telemetry text-xs text-[#4F5451]">
             {impact.commuteSwap.monthlyCo2SavedKg} {domain.monthlySuffix}
@@ -89,7 +90,7 @@ export function DailyRoutineSection({
         <div className="recessed-panel p-4">
           <div className="text-xs text-[#4F5451]">{dict.pm25SavedTitle}</div>
           <div className="mt-1.5 font-telemetry text-2xl font-semibold text-[#141615]">
-            <NumberFlow value={impact.totalHouseholdPm25ReducedUgDay} /> {"\u00b5g"}
+            <AnimatedMetricValue value={impact.totalHouseholdPm25ReducedUgDay} /> {"\u00b5g"}
           </div>
           <div className="mt-0.5 text-xs text-[#4F5451]">{domain.perDayHousehold}</div>
         </div>
@@ -97,7 +98,7 @@ export function DailyRoutineSection({
         <div className="recessed-panel p-4">
           <div className="text-xs text-[#4F5451]">{dict.cigsAvoidedTitle}</div>
           <div className="mt-1.5 font-telemetry text-2xl font-semibold text-[#141615]">
-            <NumberFlow value={impact.totalHouseholdCigarettesAvoidedDay} />
+            <AnimatedMetricValue value={impact.totalHouseholdCigarettesAvoidedDay} />
           </div>
           <div className="mt-0.5 text-xs text-[#4F5451]">{domain.berkeleyRule}</div>
         </div>
@@ -141,6 +142,9 @@ export function DailyRoutineSection({
           </div>
         )
       )}
-    </div>
+      </div>
+    </Tooltip.Provider>
   );
 }
+
+export default DailyRoutineSection;

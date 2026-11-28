@@ -1,9 +1,8 @@
-import NumberFlow from "@number-flow/react";
 import { MapPin, Thermometer, Wind } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { LiveAqiSnapshot } from "../../types/aqi";
+import { AnimatedMetricValue } from "../common/AnimatedMetricValue";
 import { PollutantStrip } from "./PollutantStrip";
 
 interface AqiHeroTelemetryProps {
@@ -44,7 +43,7 @@ export function AqiHeroTelemetry({
 
   if (!snapshot || isLoading) {
     return (
-      <section aria-busy="true" className="surface-card min-h-[390px] p-4 sm:p-6 lg:p-8 space-y-4">
+      <section aria-busy="true" className="surface-card min-h-[400px] p-4 sm:p-6 lg:p-8 space-y-4">
         <div className="h-6 w-48 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-14 w-64 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-20 w-full animate-pulse rounded bg-[#EFECE4]" />
@@ -63,13 +62,10 @@ export function AqiHeroTelemetry({
   const localizedGrap = domain.grap[snapshot.grapStage] ?? snapshot.grapStage;
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+    <section
       aria-live="polite"
       style={{ borderTopWidth: "3px", borderTopColor: snapshot.categoryHex }}
-      className="surface-card p-4 sm:p-6 lg:p-8"
+      className="surface-card min-h-[400px] p-4 sm:p-6 lg:p-8"
     >
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 lg:grid-cols-12 lg:items-start xl:gap-8">
         <div className="lg:col-span-7 space-y-5">
@@ -101,7 +97,7 @@ export function AqiHeroTelemetry({
                   className="font-telemetry text-5xl sm:text-6xl font-semibold tracking-tight"
                   style={{ color: snapshot.categoryHex }}
                 >
-                  <NumberFlow value={snapshot.naqi} />
+                  <AnimatedMetricValue value={snapshot.naqi} />
                 </span>
                 <span
                   className="text-lg font-semibold"
@@ -172,6 +168,6 @@ export function AqiHeroTelemetry({
           />
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -1,8 +1,8 @@
-import NumberFlow from "@number-flow/react";
 import { Fan } from "@phosphor-icons/react";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { HepaSizingSummary } from "../../types/plan";
+import { AnimatedMetricValue } from "../common/AnimatedMetricValue";
 
 interface CadrCalculatorPanelProps {
   dict: UiDictionary;
@@ -56,7 +56,7 @@ export function CadrCalculatorPanel({
         <div>
           <div className="text-[#4F5451]">{dict.cadrRequiredLabel}</div>
           <div className="mt-1 font-telemetry text-xl font-semibold text-[#141615]">
-            <NumberFlow value={sizing.requiredCadrM3h} /> m{"\u00b3"}/h
+            <AnimatedMetricValue value={sizing.requiredCadrM3h} /> m{"\u00b3"}/h
           </div>
           <div className="font-telemetry text-[#4F5451]">
             {sizing.requiredCadrCfm} CFM / {sizing.targetAch} ACH
@@ -66,7 +66,7 @@ export function CadrCalculatorPanel({
         <div>
           <div className="text-[#4F5451]">{dict.tadkaClearLabel}</div>
           <div className="mt-1 font-telemetry text-xl font-semibold text-[#1E6B4F]">
-            <NumberFlow value={sizing.tadkaClearMinutes} /> {domain.minutesUnit}
+            <AnimatedMetricValue value={sizing.tadkaClearMinutes} /> {domain.minutesUnit}
           </div>
           <div className="text-[#4F5451]">{domain.decayRuleNote}</div>
         </div>

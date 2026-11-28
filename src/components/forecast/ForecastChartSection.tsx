@@ -1,10 +1,13 @@
 import { Clock, Table } from "@phosphor-icons/react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { HourlyPoint, VentilationWindow } from "../../types/aqi";
-import { ForecastDataTable } from "./ForecastDataTable";
 import { ForecastSvgChart } from "./ForecastSvgChart";
+
+const LazyForecastDataTable = lazy(() =>
+  import("./ForecastDataTable").then((m) => ({ default: m.ForecastDataTable }))
+);
 
 interface ForecastChartSectionProps {
   dict: UiDictionary;
@@ -37,7 +40,7 @@ export function ForecastChartSection({
     <section
       id="forecast"
       aria-labelledby="forecast-heading"
-      className="surface-card p-4 sm:p-6 lg:p-8 space-y-5"
+      className="surface-card min-h-[380px] p-4 sm:p-6 lg:p-8 space-y-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -79,7 +82,11 @@ export function ForecastChartSection({
         />
       </div>
 
-      {showTable && <ForecastDataTable dict={dict} domain={domain} hourly={hourly} />}
+      {showTable && (
+        <Suspense fallback={<div aria-busy="true" className="h-40 animate-pulse rounded bg-[#EFECE4]" />}>
+          <LazyForecastDataTable dict={dict} domain={domain} hourly={hourly} />
+        </Suspense>
+      )}
     </section>
   );
 }

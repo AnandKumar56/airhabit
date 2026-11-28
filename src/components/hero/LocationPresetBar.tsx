@@ -1,5 +1,4 @@
 import { Crosshair, MagnifyingGlass } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { getPresetLabel } from "../../i18n";
 import type { DomainDictionary } from "../../i18n/domainEn";
@@ -142,11 +141,7 @@ export function LocationPresetBar({
               }`}
             >
               {isActive && (
-                <motion.span
-                  layoutId="active-preset-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-[#141615]"
-                />
+                <span className="absolute inset-0 rounded-full bg-[#141615] transition-opacity duration-150" />
               )}
               <span className="relative z-10">{getPresetLabel(dict, preset.id)}</span>
             </button>

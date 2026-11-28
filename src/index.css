@@ -1,5 +1,38 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("DejaVu Sans Mono"), local("Liberation Mono"), local("Consolas"), local("Courier New");
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+  size-adjust: 98%;
+}
+
 :root {
   --bg-canvas: #F7F5F0;
   --bg-surface: #FFFFFF;
@@ -9,7 +42,6 @@
   --ink-secondary: #4F5451;
   --radius-surface: 12px;
   --radius-pill: 9999px;
-
   --aqi-good: #1E6B4F;
   --aqi-moderate: #9A5708;
   --aqi-poor: #C2410C;
@@ -17,11 +49,7 @@
   --aqi-severe: #581C87;
 }
 
-html {
-  scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-}
+html { scroll-behavior: smooth; background-color: var(--bg-canvas); color: var(--ink-primary); }
 
 body {
   margin: 0;
@@ -41,67 +69,37 @@ body {
 }
 
 .font-telemetry {
-  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono Fallback", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-.surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-surface);
-}
-
-.recessed-panel {
-  background-color: var(--bg-recessed);
-  border-radius: var(--radius-surface);
-}
+.surface-card { background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-surface); }
+.recessed-panel { background-color: var(--bg-recessed); border-radius: var(--radius-surface); }
 
 .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: var(--ink-primary);
-  color: #FFFFFF;
-  padding: 10px 16px;
-  border-radius: var(--radius-surface);
-  font-size: 0.875rem;
-  font-weight: 600;
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--ink-primary); color: #FFFFFF; padding: 10px 16px;
+  border-radius: var(--radius-surface); font-size: 0.875rem; font-weight: 600;
 }
-
-.skip-link:focus {
-  left: 16px;
-  top: 16px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink-primary);
-  outline-offset: 2px;
-}
+.skip-link:focus { left: 16px; top: 16px; }
+:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
 
 .leaflet-container {
   font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  background-color: #EFECE4;
-  border-radius: var(--radius-surface);
-  z-index: 1;
+  background-color: #EFECE4; border-radius: var(--radius-surface); z-index: 1;
 }
+.leaflet-tile-pane { filter: saturate(0.55) contrast(0.95) brightness(1.03); }
+.airhabit-map-pin { background: transparent; border: none; }
 
-.leaflet-tile-pane {
-  filter: saturate(0.55) contrast(0.95) brightness(1.03);
+@keyframes metricReveal {
+  from { opacity: 0.65; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-.airhabit-map-pin {
-  background: transparent;
-  border: none;
-}
+.metric-reveal { animation: metricReveal 180ms cubic-bezier(0.16, 1, 0.3, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

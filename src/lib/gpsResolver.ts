@@ -1,6 +1,6 @@
-import { toast } from "sonner";
 import type { DomainDictionary } from "../i18n/domainEn.js";
 import { fetchReverseGeocode } from "./apiClient.js";
+import { notifyToast } from "./notifyToast.js";
 
 export interface GeoTarget {
   lat: number;
@@ -14,7 +14,7 @@ export function requestIndiaGpsLocation(
   onResolved: (target: GeoTarget) => void
 ): void {
   if (!navigator.geolocation) {
-    toast.error(domain.gpsUnsupported);
+    notifyToast("error", domain.gpsUnsupported);
     return;
   }
 
@@ -23,7 +23,7 @@ export function requestIndiaGpsLocation(
       const lat = Number(pos.coords.latitude.toFixed(4));
       const lon = Number(pos.coords.longitude.toFixed(4));
       if (lat < 6 || lat > 38 || lon < 68 || lon > 98) {
-        toast.error(domain.gpsOutsideIndia);
+        notifyToast("error", domain.gpsOutsideIndia);
         return;
       }
 
@@ -37,11 +37,11 @@ export function requestIndiaGpsLocation(
         // Fallback to coordinate label if reverse geocode fails
       }
 
-      toast.success(`${domain.gpsResolvedPrefix}: ${resolvedCity}`);
+      notifyToast("success", `${domain.gpsResolvedPrefix}: ${resolvedCity}`);
       onResolved({ lat, lon, city: resolvedCity, state: resolvedState });
     },
     () => {
-      toast.error(domain.gpsDenied);
+      notifyToast("error", domain.gpsDenied);
     },
     { timeout: 6000 }
   );

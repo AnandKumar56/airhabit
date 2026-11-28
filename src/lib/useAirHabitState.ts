@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getDictionary, getDomainDictionary, loadLocaleBundle } from "../i18n/index.js";
 import {
   fetchIndiaMetros,
@@ -8,11 +7,10 @@ import {
   type GeocodeResult,
   type MetroPinReading,
 } from "./apiClient.js";
-import { requestIndiaGpsLocation, type GeoTarget } from "./gpsResolver.js";
+import type { GeoTarget } from "./gpsResolver.js";
 import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine.js";
-import { buildInstantDeterministicPlan } from "./instantBrief.js";
+import { notifyToast } from "./notifyToast.js";
 import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache.js";
-import { resolveServerPlan } from "./planSynthHelper.js";
 import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets.js";
 import { ensureRegionalFont } from "./regionalFontLoader.js";
 import type { LiveAqiSnapshot } from "../types/aqi.js";
@@ -87,21 +85,23 @@ export function useAirHabitState() {
         return;
       }
 
-      const impactNow = buildDeterministicImpactBundle(snap, prof);
-      setPlan(buildInstantDeterministicPlan(snap, prof, impactNow, loc, profileHash));
       setGeneratingPlan(true);
       setAiError(null);
 
       try {
+        const [{ buildInstantDeterministicPlan }, { resolveServerPlan }] = await Promise.all([
+          import("./instantBrief.js"), import("./planSynthHelper.js"),
+        ]);
+        if (controller.signal.aborted || reqId !== planReqIdRef.current) return;
+        const impactNow = buildDeterministicImpactBundle(snap, prof);
+        startTransition(() => setPlan(buildInstantDeterministicPlan(snap, prof, impactNow, loc, profileHash)));
+
         const nextPlan = await resolveServerPlan(snap, prof, loc, controller.signal, translateSource);
-        const isStale =
-          controller.signal.aborted ||
-          reqId !== planReqIdRef.current ||
-          activeLocaleRef.current !== loc ||
-          activeCityRef.current !== snap.cityName;
-        if (isStale) return;
+        const stale = controller.signal.aborted || reqId !== planReqIdRef.current ||
+          activeLocaleRef.current !== loc || activeCityRef.current !== snap.cityName;
+        if (stale) return;
         setCachedSessionPlan(snap.cityName, snap.latitude, snap.longitude, profileHash, loc, nextPlan);
-        setPlan(nextPlan);
+        startTransition(() => setPlan(nextPlan));
       } catch (err) {
         if (controller.signal.aborted || reqId !== planReqIdRef.current) return;
         setAiError(err instanceof PlanServiceError ? err.message : getDictionary(loc).errPlanFallback);
@@ -133,7 +133,7 @@ export function useAirHabitState() {
         if (controller.signal.aborted || reqId !== aqiReqIdRef.current) return;
         setSnapshot(live);
         setLoadingAqi(false);
-        void runPlanSynthesis(live, prof, loc, null);
+        startTransition(() => void runPlanSynthesis(live, prof, loc, null));
       } catch (err) {
         if (controller.signal.aborted || reqId !== aqiReqIdRef.current) return;
         setAqiError(err instanceof Error ? err.message : getDictionary(loc).errAqiFallback);
@@ -174,30 +174,28 @@ export function useAirHabitState() {
     setProfile(preset.profile);
     const nextCoords = { lat: preset.latitude, lon: preset.longitude, city: preset.cityName, state: preset.stateName };
     setCoords(nextCoords);
-    toast.success(`${getDomainDictionary(preset.defaultLocale).presetLoadedPrefix}: ${preset.cityName}`);
+    notifyToast("success", `${getDomainDictionary(preset.defaultLocale).presetLoadedPrefix}: ${preset.cityName}`);
     void loadCityAtmosphere(nextCoords, preset.profile, preset.defaultLocale);
   }
 
-  function handleSelectCity(city: GeocodeResult) {
+  function selectCoords(target: GeoTarget) {
     setActivePresetId(null);
-    const nextCoords = { lat: city.latitude, lon: city.longitude, city: city.name, state: city.state };
-    setCoords(nextCoords);
-    void loadCityAtmosphere(nextCoords, profile, locale);
+    setCoords(target);
+    void loadCityAtmosphere(target, profile, locale);
+  }
+
+  function handleSelectCity(city: GeocodeResult) {
+    selectCoords({ lat: city.latitude, lon: city.longitude, city: city.name, state: city.state });
   }
 
   function handleSelectMetro(metro: MetroPinReading) {
-    setActivePresetId(null);
-    const nextCoords = { lat: metro.latitude, lon: metro.longitude, city: metro.cityName, state: metro.stateName };
-    setCoords(nextCoords);
-    void loadCityAtmosphere(nextCoords, profile, locale);
+    selectCoords({ lat: metro.latitude, lon: metro.longitude, city: metro.cityName, state: metro.stateName });
   }
 
   function handleUseGps() {
-    requestIndiaGpsLocation(bundle.domain, (nextCoords) => {
-      setActivePresetId(null);
-      setCoords(nextCoords);
-      void loadCityAtmosphere(nextCoords, profile, locale);
-    });
+    void import("./gpsResolver.js").then(({ requestIndiaGpsLocation }) =>
+      requestIndiaGpsLocation(bundle.domain, selectCoords)
+    );
   }
 
   async function handleLocaleChange(nextLocale: LocaleCode) {

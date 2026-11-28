@@ -1,6 +1,6 @@
 import { Check, Copy, UsersThree } from "@phosphor-icons/react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { notifyToast } from "../../lib/notifyToast";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { LiveAqiSnapshot } from "../../types/aqi";
@@ -35,10 +35,10 @@ export function CommunityBriefCard({
     try {
       await navigator.clipboard.writeText(briefText);
       setCopied(true);
-      toast.success(domain.copyBriefSuccess);
+      notifyToast("success", domain.copyBriefSuccess);
       setTimeout(() => setCopied(false), 2400);
     } catch {
-      toast.error(domain.copyBriefFail);
+      notifyToast("error", domain.copyBriefFail);
     }
   }
 
@@ -75,3 +75,5 @@ export function CommunityBriefCard({
     </section>
   );
 }
+
+export default CommunityBriefCard;
