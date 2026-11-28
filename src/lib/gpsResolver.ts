@@ -1,6 +1,6 @@
 import { toast } from "sonner";
-import type { DomainDictionary } from "../i18n/domainEn";
-import { fetchReverseGeocode } from "./apiClient";
+import type { DomainDictionary } from "../i18n/domainEn.js";
+import { fetchReverseGeocode } from "./apiClient.js";
 
 export interface GeoTarget {
   lat: number;

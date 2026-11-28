@@ -1,15 +1,15 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { createHash } from "crypto";
-import type { LiveAqiSnapshot } from "../../src/types/aqi";
-import type { HouseholdProfile, LocaleCode } from "../../src/types/household";
-import type { AiActionPlanResponse, DeterministicImpactBundle } from "../../src/types/plan";
+import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import type { HouseholdProfile, LocaleCode } from "../../src/types/household.js";
+import type { AiActionPlanResponse, DeterministicImpactBundle } from "../../src/types/plan.js";
 import {
   ACTION_PLAN_RESPONSE_SCHEMA,
   AiPlanPayloadSchema,
   buildPlanPrompt,
   buildSystemInstruction,
-} from "./planSchema";
-import { formatIstTimestamp } from "./ttlCache";
+} from "./planSchema.js";
+import { formatIstTimestamp } from "./ttlCache.js";
 
 const MODEL_CHAIN = [
   "gemini-4-hydrogen",

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AiPlanPayloadSchema } from "../server/services/planSchema";
-import { computeCommuteSwap, recommendLowerEmissionMode } from "../src/lib/impact/commuteImpact";
-import { computeHepaCadrSizing } from "../src/lib/impact/hepaCadrCalculator";
+import { AiPlanPayloadSchema } from "../server/services/planSchema.js";
+import { computeCommuteSwap, recommendLowerEmissionMode } from "../src/lib/impact/commuteImpact.js";
+import { computeHepaCadrSizing } from "../src/lib/impact/hepaCadrCalculator.js";
 
 test("recommendLowerEmissionMode switches cycle_or_walk to metro_rail under Severe smog > 250", () => {
   assert.equal(recommendLowerEmissionMode("cycle_or_walk", 4, 310), "metro_rail");
@@ -87,7 +87,7 @@ test("AiPlanPayloadSchema accepts complete valid 4-slot payload", () => {
 });
 
 test("India metro pins include East, West, North, and South coverage", async () => {
-  const { INDIA_METRO_PINS } = await import("../src/lib/presets/indiaCities");
+  const { INDIA_METRO_PINS } = await import("../src/lib/presets/indiaCities.js");
   const ids = new Set(INDIA_METRO_PINS.map((p) => p.id));
   assert.ok(ids.has("delhi") && ids.has("mumbai") && ids.has("kolkata") && ids.has("chennai"));
 });

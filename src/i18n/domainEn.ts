@@ -1,5 +1,5 @@
-import type { AqiCategory, GrapStage } from "../types/aqi";
-import type { CommuteMode, CookingFuel, MemberRole } from "../types/household";
+import type { AqiCategory, GrapStage } from "../types/aqi.js";
+import type { CommuteMode, CookingFuel, MemberRole } from "../types/household.js";
 
 export const DOMAIN_EN = {
   categories: {

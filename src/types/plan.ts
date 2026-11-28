@@ -1,4 +1,4 @@
-import type { CommuteMode, LocaleCode, MaskType, MemberRole } from "./household";
+import type { CommuteMode, LocaleCode, MaskType, MemberRole } from "./household.js";
 
 export type ShieldVerdict = "go" | "modify" | "stay_indoors";
 

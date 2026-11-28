@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { buildDeterministicImpactBundle } from "../../src/lib/impact/memberVerdictEngine";
-import type { LiveAqiSnapshot } from "../../src/types/aqi";
-import type { AiActionPlanResponse } from "../../src/types/plan";
-import { BoundedLruCache } from "../services/boundedCache";
-import { computeProfileHash, generateGroundedActionPlan } from "../services/geminiClient";
-import { applyPlanNumericGuardrail } from "../services/planGuardrail";
-import { AiPlanPayloadSchema } from "../services/planSchema";
-import { translateActionPlanFast } from "../services/planTranslateClient";
+import { buildDeterministicImpactBundle } from "../../src/lib/impact/memberVerdictEngine.js";
+import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import type { AiActionPlanResponse } from "../../src/types/plan.js";
+import { BoundedLruCache } from "../services/boundedCache.js";
+import { computeProfileHash, generateGroundedActionPlan } from "../services/geminiClient.js";
+import { applyPlanNumericGuardrail } from "../services/planGuardrail.js";
+import { AiPlanPayloadSchema } from "../services/planSchema.js";
+import { translateActionPlanFast } from "../services/planTranslateClient.js";
 
 const MemberSchema = z.object({
   id: z.string().min(1).max(40),

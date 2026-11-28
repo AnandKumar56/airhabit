@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { NextFunction, Request, Response } from "express";
-import { applyPlanNumericGuardrail } from "../server/services/planGuardrail";
-import { createRateLimiter } from "../server/services/rateLimiter";
-import { buildSecurityHeaders } from "../server/services/securityHeaders";
-import { buildDeterministicImpactBundle } from "../src/lib/impact/memberVerdictEngine";
-import { getCachedSessionPlan, SESSION_PLAN_PREFIX } from "../src/lib/planSessionCache";
-import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets";
-import type { LiveAqiSnapshot } from "../src/types/aqi";
-import type { AiActionPlanResponse } from "../src/types/plan";
+import { applyPlanNumericGuardrail } from "../server/services/planGuardrail.js";
+import { createRateLimiter } from "../server/services/rateLimiter.js";
+import { buildSecurityHeaders } from "../server/services/securityHeaders.js";
+import { buildDeterministicImpactBundle } from "../src/lib/impact/memberVerdictEngine.js";
+import { getCachedSessionPlan, SESSION_PLAN_PREFIX } from "../src/lib/planSessionCache.js";
+import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets.js";
+import type { LiveAqiSnapshot } from "../src/types/aqi.js";
+import type { AiActionPlanResponse } from "../src/types/plan.js";
 
 function makeSnapshot(naqi = 340): LiveAqiSnapshot {
   return {

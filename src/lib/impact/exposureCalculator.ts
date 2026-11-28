@@ -1,4 +1,4 @@
-import type { HouseholdMember, HouseholdProfile, MaskType, MemberRole } from "../../types/household";
+import type { HouseholdMember, HouseholdProfile, MaskType, MemberRole } from "../../types/household.js";
 
 export const MASK_REAL_WORLD_FFE: Record<MaskType, number> = {
   none: 0.0,

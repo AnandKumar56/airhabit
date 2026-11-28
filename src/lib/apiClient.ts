@@ -1,6 +1,6 @@
-import type { LiveAqiSnapshot } from "../types/aqi";
-import type { HouseholdProfile, LocaleCode } from "../types/household";
-import type { AiActionPlanResponse, DeterministicImpactBundle, PlanApiResponse } from "../types/plan";
+import type { LiveAqiSnapshot } from "../types/aqi.js";
+import type { HouseholdProfile, LocaleCode } from "../types/household.js";
+import type { AiActionPlanResponse, DeterministicImpactBundle, PlanApiResponse } from "../types/plan.js";
 
 export interface GeocodeResult {
   name: string;

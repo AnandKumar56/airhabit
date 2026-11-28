@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getDictionary, getDomainDictionary } from "../i18n";
+import { getDictionary, getDomainDictionary } from "../i18n/index.js";
 import {
   fetchGroundedActionPlan,
   fetchIndiaMetros,
@@ -9,15 +9,15 @@ import {
   translateActionPlan,
   type GeocodeResult,
   type MetroPinReading,
-} from "./apiClient";
-import { requestIndiaGpsLocation, type GeoTarget } from "./gpsResolver";
-import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine";
-import { buildInstantDeterministicPlan } from "./instantBrief";
-import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache";
-import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets";
-import type { LiveAqiSnapshot } from "../types/aqi";
-import type { EvaluatorPreset, HouseholdProfile, LocaleCode } from "../types/household";
-import type { AiActionPlanResponse } from "../types/plan";
+} from "./apiClient.js";
+import { requestIndiaGpsLocation, type GeoTarget } from "./gpsResolver.js";
+import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine.js";
+import { buildInstantDeterministicPlan } from "./instantBrief.js";
+import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache.js";
+import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets.js";
+import type { LiveAqiSnapshot } from "../types/aqi.js";
+import type { EvaluatorPreset, HouseholdProfile, LocaleCode } from "../types/household.js";
+import type { AiActionPlanResponse } from "../types/plan.js";
 
 export function useAirHabitState() {
   const initialPreset = EVALUATOR_PRESETS[0];

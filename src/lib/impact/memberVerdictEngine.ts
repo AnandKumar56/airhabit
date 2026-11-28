@@ -1,9 +1,9 @@
-import type { LiveAqiSnapshot } from "../../types/aqi";
-import type { HouseholdMember, HouseholdProfile, MaskType } from "../../types/household";
-import type { DeterministicImpactBundle, MemberShieldVerdict, ShieldVerdict } from "../../types/plan";
-import { computeCommuteSwap } from "./commuteImpact";
-import { computeMemberExposure } from "./exposureCalculator";
-import { computeHepaCadrSizing } from "./hepaCadrCalculator";
+import type { LiveAqiSnapshot } from "../../types/aqi.js";
+import type { HouseholdMember, HouseholdProfile, MaskType } from "../../types/household.js";
+import type { DeterministicImpactBundle, MemberShieldVerdict, ShieldVerdict } from "../../types/plan.js";
+import { computeCommuteSwap } from "./commuteImpact.js";
+import { computeMemberExposure } from "./exposureCalculator.js";
+import { computeHepaCadrSizing } from "./hepaCadrCalculator.js";
 
 export function determineMemberVerdict(
   member: HouseholdMember,

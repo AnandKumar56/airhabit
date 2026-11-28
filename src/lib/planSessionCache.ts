@@ -1,5 +1,5 @@
-import type { HouseholdProfile, LocaleCode } from "../types/household";
-import type { AiActionPlanResponse } from "../types/plan";
+import type { HouseholdProfile, LocaleCode } from "../types/household.js";
+import type { AiActionPlanResponse } from "../types/plan.js";
 
 export const SESSION_PLAN_PREFIX = "airhabit_v2_plan_";
 const LEGACY_PREFIXES = ["jharokha_v2_plan_", "jharokha:plan:", "vayu"];

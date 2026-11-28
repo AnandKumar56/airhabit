@@ -1,8 +1,8 @@
 import {
   usEpaPm10IndexToUgM3,
   usEpaPm25IndexToUgM3,
-} from "../../src/lib/aqi/cpcbCalculator";
-import { haversineKm } from "../../src/lib/aqi/haversine";
+} from "../../src/lib/aqi/cpcbCalculator.js";
+import { haversineKm } from "../../src/lib/aqi/haversine.js";
 
 export const MAX_WAQI_STATION_DISTANCE_KM = 35;
 

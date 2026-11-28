@@ -1,5 +1,5 @@
-import type { CommuteMode } from "../../types/household";
-import type { CommuteSwapSummary } from "../../types/plan";
+import type { CommuteMode } from "../../types/household.js";
+import type { CommuteSwapSummary } from "../../types/plan.js";
 
 export const INDIA_CO2_G_PER_PKM: Record<CommuteMode, number> = {
   petrol_car: 150,

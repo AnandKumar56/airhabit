@@ -1,4 +1,4 @@
-import type { InversionRegime, InversionStatus } from "../../types/aqi";
+import type { InversionRegime, InversionStatus } from "../../types/aqi.js";
 
 export interface InversionInput {
   temp2mC: number;

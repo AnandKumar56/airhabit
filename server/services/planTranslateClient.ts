@@ -1,13 +1,13 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-import type { LocaleCode } from "../../src/types/household";
-import type { AiActionPlanResponse } from "../../src/types/plan";
+import type { LocaleCode } from "../../src/types/household.js";
+import type { AiActionPlanResponse } from "../../src/types/plan.js";
 import {
   ACTION_PLAN_RESPONSE_SCHEMA,
   AiPlanPayloadSchema,
   LOCALE_LANGUAGE_NAME,
   wrapUntrustedContext,
-} from "./planSchema";
-import { formatIstTimestamp } from "./ttlCache";
+} from "./planSchema.js";
+import { formatIstTimestamp } from "./ttlCache.js";
 
 const TRANSLATE_MODEL_CHAIN = [
   "gemini-3.5-flash-lite",

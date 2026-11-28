@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BoundedLruCache } from "../server/services/boundedCache";
-import { wrapUntrustedContext } from "../server/services/planSchema";
+import { BoundedLruCache } from "../server/services/boundedCache.js";
+import { wrapUntrustedContext } from "../server/services/planSchema.js";
 
 test("BoundedLruCache evicts least-recently-used entry when reaching maxEntries", () => {
   const cache = new BoundedLruCache<string>(60_000, 3);

@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { BoundedLruCache } from "./boundedCache";
+import { BoundedLruCache } from "./boundedCache.js";
 
 interface Bucket {
   timestamps: number[];

@@ -1,4 +1,4 @@
-import type { LocaleCode } from "../types/household";
+import type { LocaleCode } from "../types/household.js";
 
 export interface BriefTemplateSet {
   summary: string;

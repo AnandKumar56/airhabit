@@ -1,10 +1,10 @@
-import type { LocaleCode } from "../types/household";
-import { DOMAIN_BN } from "./domainBn";
-import { DOMAIN_EN, type DomainDictionary } from "./domainEn";
-import { DOMAIN_HI } from "./domainHi";
-import { EN_COPY, type UiDictionary } from "./en";
-import { HI_COPY } from "./hi";
-import { BN_COPY } from "./regional";
+import type { LocaleCode } from "../types/household.js";
+import { DOMAIN_BN } from "./domainBn.js";
+import { DOMAIN_EN, type DomainDictionary } from "./domainEn.js";
+import { DOMAIN_HI } from "./domainHi.js";
+import { EN_COPY, type UiDictionary } from "./en.js";
+import { HI_COPY } from "./hi.js";
+import { BN_COPY } from "./regional.js";
 
 const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
   en: EN_COPY,

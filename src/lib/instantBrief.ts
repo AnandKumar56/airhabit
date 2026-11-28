@@ -1,8 +1,8 @@
-import { getDictionary, getDomainDictionary } from "../i18n";
-import { BRIEF_TEMPLATES } from "../i18n/briefTemplates";
-import type { LiveAqiSnapshot } from "../types/aqi";
-import type { HouseholdProfile, LocaleCode, MaskType } from "../types/household";
-import type { AiActionPlanResponse, DeterministicImpactBundle } from "../types/plan";
+import { getDictionary, getDomainDictionary } from "../i18n/index.js";
+import { BRIEF_TEMPLATES } from "../i18n/briefTemplates.js";
+import type { LiveAqiSnapshot } from "../types/aqi.js";
+import type { HouseholdProfile, LocaleCode, MaskType } from "../types/household.js";
+import type { AiActionPlanResponse, DeterministicImpactBundle } from "../types/plan.js";
 
 function fill(template: string, vars: Record<string, string | number>): string {
   let out = template;

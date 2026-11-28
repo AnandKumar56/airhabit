@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import test, { after, before } from "node:test";
 import express from "express";
-import { applyPlanNumericGuardrail } from "../server/services/planGuardrail";
-import { createRateLimiter } from "../server/services/rateLimiter";
-import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets";
-import type { LiveAqiSnapshot } from "../src/types/aqi";
-import { origFetch, startEphemeralServer, type HarnessFlags } from "./httpTestHarness";
+import { applyPlanNumericGuardrail } from "../server/services/planGuardrail.js";
+import { createRateLimiter } from "../server/services/rateLimiter.js";
+import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets.js";
+import type { LiveAqiSnapshot } from "../src/types/aqi.js";
+import { origFetch, startEphemeralServer, type HarnessFlags } from "./httpTestHarness.js";
 
 const savedGemini = process.env.GEMINI_API_KEY;
 const savedWaqi = process.env.WAQI_TOKEN;
@@ -160,8 +160,8 @@ test("HTTP rate limiter returns 429 with Retry-After once threshold is exceeded"
 test("applyPlanNumericGuardrail clamps mismatched cityName and NAQI back to snapshot", async () => {
   const snapRes = await origFetch(`${baseUrl}/api/aqi?lat=28.65&lon=77.32&city=New%20Delhi&state=Delhi`);
   const snap = (await snapRes.json()) as LiveAqiSnapshot;
-  const { buildDeterministicImpactBundle } = await import("../src/lib/impact/memberVerdictEngine");
-  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief");
+  const { buildDeterministicImpactBundle } = await import("../src/lib/impact/memberVerdictEngine.js");
+  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief.js");
   const impact = buildDeterministicImpactBundle(snap, EVALUATOR_PRESETS[0].profile);
   const plan = buildInstantDeterministicPlan(snap, EVALUATOR_PRESETS[0].profile, impact, "en", "h1");
   plan.meta.cityName = "Wrong City";
@@ -203,8 +203,8 @@ test("POST /api/plan/translate returns 503 when GEMINI_API_KEY is unset", async 
   delete process.env.GEMINI_API_KEY;
   const aqiRes = await origFetch(`${baseUrl}/api/aqi?lat=28.65&lon=77.32&city=New%20Delhi&state=Delhi`);
   const snap = (await aqiRes.json()) as LiveAqiSnapshot;
-  const { buildDeterministicImpactBundle } = await import("../src/lib/impact/memberVerdictEngine");
-  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief");
+  const { buildDeterministicImpactBundle } = await import("../src/lib/impact/memberVerdictEngine.js");
+  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief.js");
   const impact = buildDeterministicImpactBundle(snap, EVALUATOR_PRESETS[0].profile);
   const sourcePlan = buildInstantDeterministicPlan(snap, EVALUATOR_PRESETS[0].profile, impact, "en", "h1");
   const res = await origFetch(`${baseUrl}/api/plan/translate`, {

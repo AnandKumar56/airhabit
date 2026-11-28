@@ -1,6 +1,6 @@
-import { coUgM3ToMgM3, computeCpcbNaqi } from "../../src/lib/aqi/cpcbCalculator";
-import { classifyInversionRisk } from "../../src/lib/aqi/inversionDetector";
-import type { HourlyPoint } from "../../src/types/aqi";
+import { coUgM3ToMgM3, computeCpcbNaqi } from "../../src/lib/aqi/cpcbCalculator.js";
+import { classifyInversionRisk } from "../../src/lib/aqi/inversionDetector.js";
+import type { HourlyPoint } from "../../src/types/aqi.js";
 
 interface OpenMeteoAqPayload {
   current?: {

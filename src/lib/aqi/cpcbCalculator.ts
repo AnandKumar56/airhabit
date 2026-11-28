@@ -1,5 +1,5 @@
-import type { PollutantKey, PollutantReading } from "../../types/aqi";
-import { CPCB_BREAKPOINTS, POLLUTANT_META, classifyNaqi } from "./cpcbBreakpoints";
+import type { PollutantKey, PollutantReading } from "../../types/aqi.js";
+import { CPCB_BREAKPOINTS, POLLUTANT_META, classifyNaqi } from "./cpcbBreakpoints.js";
 
 export interface RawPollutantInput {
   pm25?: number | null;

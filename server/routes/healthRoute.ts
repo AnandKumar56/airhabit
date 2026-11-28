@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { formatIstTimestamp } from "../services/ttlCache";
+import { formatIstTimestamp } from "../services/ttlCache.js";
 
 export const healthRouter = Router();
 

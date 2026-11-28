@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeCommuteSwap } from "../src/lib/impact/commuteImpact";
-import { computeMemberExposure } from "../src/lib/impact/exposureCalculator";
-import { computeHepaCadrSizing } from "../src/lib/impact/hepaCadrCalculator";
-import { determineMemberVerdict } from "../src/lib/impact/memberVerdictEngine";
-import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets";
-import type { HouseholdMember } from "../src/types/household";
+import { computeCommuteSwap } from "../src/lib/impact/commuteImpact.js";
+import { computeMemberExposure } from "../src/lib/impact/exposureCalculator.js";
+import { computeHepaCadrSizing } from "../src/lib/impact/hepaCadrCalculator.js";
+import { determineMemberVerdict } from "../src/lib/impact/memberVerdictEngine.js";
+import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets.js";
+import type { HouseholdMember } from "../src/types/household.js";
 
 test("Petrol car 24 km swap to metro saves 2688 g CO2/day and 59.1 kg/month", () => {
   const swap = computeCommuteSwap("petrol_car", 24, 320, "metro_rail");

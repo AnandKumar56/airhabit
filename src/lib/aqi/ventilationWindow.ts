@@ -1,5 +1,5 @@
-import type { HourlyPoint, PollutantKey, VentilationWindow } from "../../types/aqi";
-import { computeSubIndex } from "./cpcbCalculator";
+import type { HourlyPoint, PollutantKey, VentilationWindow } from "../../types/aqi.js";
+import { computeSubIndex } from "./cpcbCalculator.js";
 
 function inversionPenalty(risk: "low" | "moderate" | "high"): number {
   if (risk === "high") return 45;

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findAlignedHourIndex } from "../server/services/openMeteoClient";
-import { MAX_WAQI_STATION_DISTANCE_KM } from "../server/services/waqiClient";
-import { usEpaPm10IndexToUgM3 } from "../src/lib/aqi/cpcbCalculator";
-import { haversineKm } from "../src/lib/aqi/haversine";
+import { findAlignedHourIndex } from "../server/services/openMeteoClient.js";
+import { MAX_WAQI_STATION_DISTANCE_KM } from "../server/services/waqiClient.js";
+import { usEpaPm10IndexToUgM3 } from "../src/lib/aqi/cpcbCalculator.js";
+import { haversineKm } from "../src/lib/aqi/haversine.js";
 
 test("Haversine rejects 248 km Dhone to Hyderabad station drift (> 35 km)", () => {
   const distKm = haversineKm(15.40, 77.87, 17.3850, 78.4867);

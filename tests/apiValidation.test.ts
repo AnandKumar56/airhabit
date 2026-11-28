@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { coordCacheKey, TtlCache } from "../server/services/ttlCache";
-import { buildDeterministicImpactBundle } from "../src/lib/impact/memberVerdictEngine";
-import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets";
+import { coordCacheKey, TtlCache } from "../server/services/ttlCache.js";
+import { buildDeterministicImpactBundle } from "../src/lib/impact/memberVerdictEngine.js";
+import { EVALUATOR_PRESETS } from "../src/lib/presets/evaluatorPresets.js";
 
 test("coordCacheKey rounds coordinates to 2 decimals for grid deduplication", () => {
   assert.equal(coordCacheKey(28.64691, 77.31642), "28.65,77.32");
@@ -51,8 +51,8 @@ test("buildDeterministicImpactBundle yields valid positive reductions under Seve
 });
 
 test("computeProfileHash stays deterministic across identical household profiles", async () => {
-  const { computeProfileHash } = await import("../server/services/geminiClient");
-  const { computeClientProfileHash } = await import("../src/lib/planSessionCache");
+  const { computeProfileHash } = await import("../server/services/geminiClient.js");
+  const { computeClientProfileHash } = await import("../src/lib/planSessionCache.js");
   const p = EVALUATOR_PRESETS[0].profile;
   assert.equal(computeProfileHash(p), computeProfileHash({ ...p }));
   assert.equal(computeClientProfileHash(p), computeClientProfileHash({ ...p }));
@@ -60,7 +60,7 @@ test("computeProfileHash stays deterministic across identical household profiles
 });
 
 test("All INDIA_METRO_PINS reside inside India bounding box", async () => {
-  const { INDIA_METRO_PINS } = await import("../src/lib/presets/indiaCities");
+  const { INDIA_METRO_PINS } = await import("../src/lib/presets/indiaCities.js");
   assert.ok(INDIA_METRO_PINS.length >= 8);
   for (const pin of INDIA_METRO_PINS) {
     assert.ok(pin.latitude >= 6 && pin.latitude <= 38);
@@ -69,7 +69,7 @@ test("All INDIA_METRO_PINS reside inside India bounding box", async () => {
 });
 
 test("buildInstantDeterministicPlan generates localized EN/HI/BN plans with matching meta", async () => {
-  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief");
+  const { buildInstantDeterministicPlan } = await import("../src/lib/instantBrief.js");
   const preset = EVALUATOR_PRESETS[1];
   const snap = {
     cityName: "Dhone",

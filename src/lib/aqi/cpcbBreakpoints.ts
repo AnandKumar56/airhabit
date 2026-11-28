@@ -1,4 +1,4 @@
-import type { AqiCategory, GrapStage, PollutantKey } from "../../types/aqi";
+import type { AqiCategory, GrapStage, PollutantKey } from "../../types/aqi.js";
 
 export interface CpcbBracket {
   bpLo: number;

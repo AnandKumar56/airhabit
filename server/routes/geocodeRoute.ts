@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { BoundedLruCache } from "../services/boundedCache";
-import { searchIndiaCities } from "../services/openMeteoClient";
-import { reverseGeocodeIndia } from "../services/reverseGeocodeClient";
+import { BoundedLruCache } from "../services/boundedCache.js";
+import { searchIndiaCities } from "../services/openMeteoClient.js";
+import { reverseGeocodeIndia } from "../services/reverseGeocodeClient.js";
 
 const GeocodeQuerySchema = z.object({
   q: z.string().trim().min(2, "Enter at least 2 characters.").max(80),

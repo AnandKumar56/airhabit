@@ -1,4 +1,4 @@
-import type { IndiaCityPin } from "../../types/household";
+import type { IndiaCityPin } from "../../types/household.js";
 
 export const INDIA_METRO_PINS: readonly IndiaCityPin[] = [
   { id: "delhi", cityName: "New Delhi", stateName: "Delhi", latitude: 28.6469, longitude: 77.3164 },

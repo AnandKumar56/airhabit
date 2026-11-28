@@ -1,4 +1,4 @@
-import type { DomainDictionary } from "./domainEn";
+import type { DomainDictionary } from "./domainEn.js";
 
 export const DOMAIN_BN: DomainDictionary = {
   categories: {

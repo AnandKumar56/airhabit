@@ -1,7 +1,7 @@
-import { haversineKm } from "../../src/lib/aqi/haversine";
-import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities";
-import { BoundedLruCache } from "./boundedCache";
-import { coordCacheKey } from "./ttlCache";
+import { haversineKm } from "../../src/lib/aqi/haversine.js";
+import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities.js";
+import { BoundedLruCache } from "./boundedCache.js";
+import { coordCacheKey } from "./ttlCache.js";
 
 export interface ReverseGeocodeResult {
   city: string;

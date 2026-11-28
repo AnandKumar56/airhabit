@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyInversionRisk } from "../src/lib/aqi/inversionDetector";
-import { findSafestVentilationWindow } from "../src/lib/aqi/ventilationWindow";
-import type { HourlyPoint, PollutantKey } from "../src/types/aqi";
+import { classifyInversionRisk } from "../src/lib/aqi/inversionDetector.js";
+import { findSafestVentilationWindow } from "../src/lib/aqi/ventilationWindow.js";
+import type { HourlyPoint, PollutantKey } from "../src/types/aqi.js";
 
 function makeHour(
   hourIst: number,

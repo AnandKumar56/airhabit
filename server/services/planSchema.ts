@@ -1,8 +1,8 @@
 import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import type { LiveAqiSnapshot } from "../../src/types/aqi";
-import type { HouseholdProfile, LocaleCode } from "../../src/types/household";
-import type { DeterministicImpactBundle } from "../../src/types/plan";
+import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import type { HouseholdProfile, LocaleCode } from "../../src/types/household.js";
+import type { DeterministicImpactBundle } from "../../src/types/plan.js";
 
 export const AiPlanPayloadSchema = z.object({
   executiveSummary: z.string().min(10),

@@ -1,4 +1,4 @@
-import type { EvaluatorPreset } from "../../types/household";
+import type { EvaluatorPreset } from "../../types/household.js";
 
 export const EVALUATOR_PRESETS: readonly EvaluatorPreset[] = [
   {

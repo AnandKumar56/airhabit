@@ -77,7 +77,7 @@ export async function startEphemeralServer(flags: HarnessFlags) {
     return new Response("not mocked", { status: 404 });
   };
 
-  const { createApiApp } = await import("../server/createApp");
+  const { createApiApp } = await import("../server/createApp.js");
   const app = createApiApp();
   return new Promise<{ baseUrl: string; close: () => Promise<void> }>((resolve) => {
     const srv = app.listen(0, "127.0.0.1", () => {

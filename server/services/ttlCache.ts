@@ -1,4 +1,4 @@
-export { BoundedLruCache as TtlCache, BoundedLruCache } from "./boundedCache";
+export { BoundedLruCache as TtlCache, BoundedLruCache } from "./boundedCache.js";
 
 export function formatIstTimestamp(date: Date = new Date()): string {
   const formatted = new Intl.DateTimeFormat("en-IN", {

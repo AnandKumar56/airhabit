@@ -1,6 +1,6 @@
-import type { AqiCategory } from "../../types/aqi";
-import type { HouseholdMember } from "../../types/household";
-import type { HepaSizingSummary } from "../../types/plan";
+import type { AqiCategory } from "../../types/aqi.js";
+import type { HouseholdMember } from "../../types/household.js";
+import type { HepaSizingSummary } from "../../types/plan.js";
 
 const CUBIC_FEET_TO_CUBIC_METERS = 0.0283168;
 const SINGLE_BOX_FAN_HEPA_M3H = 238;

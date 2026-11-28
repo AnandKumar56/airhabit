@@ -1,11 +1,11 @@
 import compression from "compression";
 import express from "express";
-import { aqiRouter } from "./routes/aqiRoute";
-import { geocodeRouter } from "./routes/geocodeRoute";
-import { healthRouter } from "./routes/healthRoute";
-import { planRouter } from "./routes/planRoute";
-import { createRateLimiter } from "./services/rateLimiter";
-import { buildSecurityHeaders } from "./services/securityHeaders";
+import { aqiRouter } from "./routes/aqiRoute.js";
+import { geocodeRouter } from "./routes/geocodeRoute.js";
+import { healthRouter } from "./routes/healthRoute.js";
+import { planRouter } from "./routes/planRoute.js";
+import { createRateLimiter } from "./services/rateLimiter.js";
+import { buildSecurityHeaders } from "./services/securityHeaders.js";
 
 export function jsonErrorHandler(
   err: unknown,

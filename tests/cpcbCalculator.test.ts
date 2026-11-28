@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyNaqi } from "../src/lib/aqi/cpcbBreakpoints";
+import { classifyNaqi } from "../src/lib/aqi/cpcbBreakpoints.js";
 import {
   coUgM3ToMgM3,
   computeCpcbNaqi,
   computeSubIndex,
   usEpaPm25IndexToUgM3,
-} from "../src/lib/aqi/cpcbCalculator";
+} from "../src/lib/aqi/cpcbCalculator.js";
 
 test("PM2.5 exact boundary 30 ug/m3 yields sub-index 50 Good", () => {
   const sub = computeSubIndex("pm25", 30);

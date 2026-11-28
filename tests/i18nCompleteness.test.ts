@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BRIEF_TEMPLATES } from "../src/i18n/briefTemplates";
-import { DOMAIN_BN } from "../src/i18n/domainBn";
-import { DOMAIN_EN } from "../src/i18n/domainEn";
-import { DOMAIN_HI } from "../src/i18n/domainHi";
-import { EN_COPY } from "../src/i18n/en";
-import { HI_COPY } from "../src/i18n/hi";
-import { BN_COPY } from "../src/i18n/regional";
+import { BRIEF_TEMPLATES } from "../src/i18n/briefTemplates.js";
+import { DOMAIN_BN } from "../src/i18n/domainBn.js";
+import { DOMAIN_EN } from "../src/i18n/domainEn.js";
+import { DOMAIN_HI } from "../src/i18n/domainHi.js";
+import { EN_COPY } from "../src/i18n/en.js";
+import { HI_COPY } from "../src/i18n/hi.js";
+import { BN_COPY } from "../src/i18n/regional.js";
 
 test("Core UiDictionary has identical non-empty keys across EN, HI, and BN", () => {
   const enKeys = Object.keys(EN_COPY).sort();

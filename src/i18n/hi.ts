@@ -1,4 +1,4 @@
-import type { UiDictionary } from "./en";
+import type { UiDictionary } from "./en.js";
 
 export const HI_COPY: UiDictionary = {
   skipToContent: "मुख्य सामग्री पर जाएं",

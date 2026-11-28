@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { coUgM3ToMgM3, computeCpcbNaqi } from "../../src/lib/aqi/cpcbCalculator";
-import { findSafestVentilationWindow } from "../../src/lib/aqi/ventilationWindow";
-import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities";
-import type { LiveAqiSnapshot } from "../../src/types/aqi";
-import { BoundedLruCache } from "../services/boundedCache";
-import { fetchOpenMeteoAtmosphere } from "../services/openMeteoClient";
-import { coordCacheKey, formatIstTimestamp } from "../services/ttlCache";
-import { fetchWaqiStation } from "../services/waqiClient";
+import { coUgM3ToMgM3, computeCpcbNaqi } from "../../src/lib/aqi/cpcbCalculator.js";
+import { findSafestVentilationWindow } from "../../src/lib/aqi/ventilationWindow.js";
+import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities.js";
+import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import { BoundedLruCache } from "../services/boundedCache.js";
+import { fetchOpenMeteoAtmosphere } from "../services/openMeteoClient.js";
+import { coordCacheKey, formatIstTimestamp } from "../services/ttlCache.js";
+import { fetchWaqiStation } from "../services/waqiClient.js";
 
 const AqiQuerySchema = z.object({
   lat: z.coerce.number().min(6.0, "Latitude must be within India (6-38 N).").max(38.0),

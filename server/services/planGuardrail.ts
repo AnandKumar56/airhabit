@@ -1,5 +1,5 @@
-import type { LiveAqiSnapshot } from "../../src/types/aqi";
-import type { AiActionPlanResponse, DeterministicImpactBundle } from "../../src/types/plan";
+import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import type { AiActionPlanResponse, DeterministicImpactBundle } from "../../src/types/plan.js";
 
 const AQI_MENTION_PATTERN = /(?:CPCB\s*)?(?:NAQI|AQI)\s*[:=-]?\s*(\d{1,3})/gi;
 

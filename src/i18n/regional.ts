@@ -1,4 +1,4 @@
-import type { UiDictionary } from "./en";
+import type { UiDictionary } from "./en.js";
 
 export const BN_COPY: UiDictionary = {
   skipToContent: "মূল বিষয়বস্তুতে যান",
