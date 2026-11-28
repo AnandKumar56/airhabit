@@ -1,0 +1,92 @@
+import type { LiveAqiSnapshot } from "../../types/aqi";
+import type { HouseholdMember, HouseholdProfile, MaskType } from "../../types/household";
+import type { DeterministicImpactBundle, MemberShieldVerdict, ShieldVerdict } from "../../types/plan";
+import { computeCommuteSwap } from "./commuteImpact";
+import { computeMemberExposure } from "./exposureCalculator";
+import { computeHepaCadrSizing } from "./hepaCadrCalculator";
+
+export function determineMemberVerdict(
+  member: HouseholdMember,
+  naqi: number
+): { verdict: ShieldVerdict; recommendedMask: MaskType } {
+  if (member.role === "asthma") {
+    if (naqi > 150) {
+      return { verdict: "stay_indoors", recommendedMask: "n95" };
+    }
+    if (naqi > 90) {
+      return { verdict: "modify", recommendedMask: "n95" };
+    }
+    return { verdict: "go", recommendedMask: "none" };
+  }
+
+  if (member.role === "child" || member.role === "senior") {
+    if (naqi > 200) {
+      return { verdict: "stay_indoors", recommendedMask: "n95" };
+    }
+    if (naqi > 100) {
+      return { verdict: "modify", recommendedMask: "surgical" };
+    }
+    return { verdict: "go", recommendedMask: "none" };
+  }
+
+  // Daily commuter
+  if (naqi > 400) {
+    return { verdict: "stay_indoors", recommendedMask: "n95" };
+  }
+  if (naqi > 150) {
+    return { verdict: "modify", recommendedMask: "n95" };
+  }
+  if (naqi > 100) {
+    return { verdict: "go", recommendedMask: "surgical" };
+  }
+  return { verdict: "go", recommendedMask: "none" };
+}
+
+export function buildDeterministicImpactBundle(
+  snapshot: Pick<LiveAqiSnapshot, "naqi" | "category" | "pollutants">,
+  profile: HouseholdProfile
+): DeterministicImpactBundle {
+  const pm25Reading = snapshot.pollutants.find((p) => p.key === "pm25")?.value ?? 45;
+
+  const memberVerdicts: MemberShieldVerdict[] = profile.members.map((member) => {
+    const { verdict, recommendedMask } = determineMemberVerdict(member, snapshot.naqi);
+    const dose = computeMemberExposure(member, pm25Reading, recommendedMask, profile);
+    return {
+      memberId: member.id,
+      label: member.label,
+      role: member.role,
+      verdict,
+      recommendedMask,
+      ...dose,
+    };
+  });
+
+  const commuteSwap = computeCommuteSwap(
+    profile.commuteMode,
+    profile.roundTripKm,
+    snapshot.naqi
+  );
+  const hepaSizing = computeHepaCadrSizing(
+    profile.roomSqFt,
+    snapshot.category,
+    profile.members
+  );
+
+  const totalHouseholdPm25ReducedUgDay = memberVerdicts.reduce(
+    (sum, item) => sum + item.pm25ReducedUgDay,
+    0
+  );
+  const totalHouseholdCigarettesAvoidedDay = Number(
+    memberVerdicts
+      .reduce((sum, item) => sum + item.cigarettesAvoidedPerDay, 0)
+      .toFixed(1)
+  );
+
+  return {
+    memberVerdicts,
+    commuteSwap,
+    hepaSizing,
+    totalHouseholdPm25ReducedUgDay,
+    totalHouseholdCigarettesAvoidedDay,
+  };
+}

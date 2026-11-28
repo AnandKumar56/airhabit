@@ -1,0 +1,36 @@
+import "dotenv/config";
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
+import { createApiApp, jsonErrorHandler } from "./server/createApp";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const isProd = process.env.NODE_ENV === "production";
+
+async function startLocalServer(): Promise<void> {
+  const app = createApiApp();
+  const port = Number(process.env.PORT ?? 3000);
+
+  if (!isProd) {
+    const { createServer: createViteServer } = await import("vite");
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: "spa",
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, "dist");
+    app.use(express.static(distDir));
+    app.get("*", (_req, res) => {
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+
+  app.use(jsonErrorHandler);
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`AirHabit server listening on http://localhost:${port}`);
+  });
+}
+
+void startLocalServer();
