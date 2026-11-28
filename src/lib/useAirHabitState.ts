@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getDictionary, getDomainDictionary } from "../i18n/index.js";
+import { getDictionary, getDomainDictionary, loadLocaleBundle } from "../i18n/index.js";
 import {
-  fetchGroundedActionPlan,
   fetchIndiaMetros,
   fetchLiveAqi,
   PlanServiceError,
-  translateActionPlan,
   type GeocodeResult,
   type MetroPinReading,
 } from "./apiClient.js";
@@ -14,6 +12,7 @@ import { requestIndiaGpsLocation, type GeoTarget } from "./gpsResolver.js";
 import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine.js";
 import { buildInstantDeterministicPlan } from "./instantBrief.js";
 import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache.js";
+import { resolveServerPlan } from "./planSynthHelper.js";
 import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets.js";
 import { ensureRegionalFont } from "./regionalFontLoader.js";
 import type { LiveAqiSnapshot } from "../types/aqi.js";
@@ -23,6 +22,10 @@ import type { AiActionPlanResponse } from "../types/plan.js";
 export function useAirHabitState() {
   const initialPreset = EVALUATOR_PRESETS[0];
   const [locale, setLocale] = useState<LocaleCode>(initialPreset.defaultLocale);
+  const [bundle, setBundle] = useState(() => ({
+    dict: getDictionary(initialPreset.defaultLocale),
+    domain: getDomainDictionary(initialPreset.defaultLocale),
+  }));
   const [activePresetId, setActivePresetId] = useState<EvaluatorPreset["id"] | null>(initialPreset.id);
   const [profile, setProfile] = useState<HouseholdProfile>(initialPreset.profile);
   const [coords, setCoords] = useState<GeoTarget>({
@@ -46,12 +49,10 @@ export function useAirHabitState() {
   const planReqIdRef = useRef(0);
   const activeLocaleRef = useRef(locale);
   const activeCityRef = useRef(coords.city);
+  const metrosLoadedRef = useRef(false);
 
   activeLocaleRef.current = locale;
   activeCityRef.current = coords.city;
-
-  const dict = useMemo(() => getDictionary(locale), [locale]);
-  const domain = useMemo(() => getDomainDictionary(locale), [locale]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -69,9 +70,7 @@ export function useAirHabitState() {
 
   const runPlanSynthesis = useCallback(
     async (
-      snap: LiveAqiSnapshot,
-      prof: HouseholdProfile,
-      loc: LocaleCode,
+      snap: LiveAqiSnapshot, prof: HouseholdProfile, loc: LocaleCode,
       translateSource?: AiActionPlanResponse | null
     ) => {
       planAbortRef.current?.abort();
@@ -94,27 +93,18 @@ export function useAirHabitState() {
       setAiError(null);
 
       try {
-        const nextPlan =
-          translateSource &&
-          !translateSource.meta?.isInstantDeterministic &&
-          translateSource.meta?.cityName === snap.cityName
-            ? await translateActionPlan(translateSource, snap, prof, loc, controller.signal)
-            : (await fetchGroundedActionPlan(snap, prof, loc, controller.signal)).plan;
-
-        if (
+        const nextPlan = await resolveServerPlan(snap, prof, loc, controller.signal, translateSource);
+        const isStale =
           controller.signal.aborted ||
           reqId !== planReqIdRef.current ||
           activeLocaleRef.current !== loc ||
-          activeCityRef.current !== snap.cityName
-        ) {
-          return;
-        }
+          activeCityRef.current !== snap.cityName;
+        if (isStale) return;
         setCachedSessionPlan(snap.cityName, snap.latitude, snap.longitude, profileHash, loc, nextPlan);
         setPlan(nextPlan);
       } catch (err) {
         if (controller.signal.aborted || reqId !== planReqIdRef.current) return;
-        const msg = err instanceof PlanServiceError ? err.message : getDictionary(loc).errPlanFallback;
-        setAiError(msg);
+        setAiError(err instanceof PlanServiceError ? err.message : getDictionary(loc).errPlanFallback);
       } finally {
         if (reqId === planReqIdRef.current) setGeneratingPlan(false);
       }
@@ -153,9 +143,14 @@ export function useAirHabitState() {
     [runPlanSynthesis]
   );
 
+  const loadIndiaMetros = useCallback(() => {
+    if (metrosLoadedRef.current) return;
+    metrosLoadedRef.current = true;
+    void fetchIndiaMetros().then(setMetros).catch(() => { metrosLoadedRef.current = false; });
+  }, []);
+
   useEffect(() => {
     void loadCityAtmosphere(coords, profile, locale);
-    void fetchIndiaMetros().then(setMetros).catch(() => {});
     return () => {
       aqiAbortRef.current?.abort();
       planAbortRef.current?.abort();
@@ -164,16 +159,20 @@ export function useAirHabitState() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function handleSelectPreset(preset: EvaluatorPreset) {
+  async function applyLocaleState(nextLocale: LocaleCode): Promise<boolean> {
+    activeLocaleRef.current = nextLocale;
+    await loadLocaleBundle(nextLocale);
+    if (activeLocaleRef.current !== nextLocale) return false;
+    setBundle({ dict: getDictionary(nextLocale), domain: getDomainDictionary(nextLocale) });
+    setLocale(nextLocale);
+    return true;
+  }
+
+  async function handleSelectPreset(preset: EvaluatorPreset) {
     setActivePresetId(preset.id);
-    setLocale(preset.defaultLocale);
+    if (!(await applyLocaleState(preset.defaultLocale))) return;
     setProfile(preset.profile);
-    const nextCoords = {
-      lat: preset.latitude,
-      lon: preset.longitude,
-      city: preset.cityName,
-      state: preset.stateName,
-    };
+    const nextCoords = { lat: preset.latitude, lon: preset.longitude, city: preset.cityName, state: preset.stateName };
     setCoords(nextCoords);
     toast.success(`${getDomainDictionary(preset.defaultLocale).presetLoadedPrefix}: ${preset.cityName}`);
     void loadCityAtmosphere(nextCoords, preset.profile, preset.defaultLocale);
@@ -194,26 +193,24 @@ export function useAirHabitState() {
   }
 
   function handleUseGps() {
-    requestIndiaGpsLocation(domain, (nextCoords) => {
+    requestIndiaGpsLocation(bundle.domain, (nextCoords) => {
       setActivePresetId(null);
       setCoords(nextCoords);
       void loadCityAtmosphere(nextCoords, profile, locale);
     });
   }
 
-  function handleLocaleChange(nextLocale: LocaleCode) {
+  async function handleLocaleChange(nextLocale: LocaleCode) {
     if (nextLocale === locale) return;
-    setLocale(nextLocale);
-    activeLocaleRef.current = nextLocale;
-    if (snapshot) {
+    if (await applyLocaleState(nextLocale) && snapshot) {
       void runPlanSynthesis(snapshot, profile, nextLocale, plan);
     }
   }
 
   return {
-    locale, dict, domain, activePresetId, profile, setProfile, coords, snapshot,
-    metros, plan, loadingAqi, aqiError, generatingPlan, aiError, deterministicImpact,
-    runPlanSynthesis, loadCityAtmosphere, handleSelectPreset, handleSelectCity,
-    handleSelectMetro, handleUseGps, handleLocaleChange,
+    locale, dict: bundle.dict, domain: bundle.domain, activePresetId, profile, setProfile,
+    coords, snapshot, metros, plan, loadingAqi, aqiError, generatingPlan, aiError,
+    deterministicImpact, runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros,
+    handleSelectPreset, handleSelectCity, handleSelectMetro, handleUseGps, handleLocaleChange,
   };
 }

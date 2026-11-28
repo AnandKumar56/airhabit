@@ -25,7 +25,7 @@ export function DailyRoutineSection({
   onRefreshPlan,
 }: DailyRoutineSectionProps) {
   return (
-    <div className="surface-card p-6 sm:p-8 space-y-6">
+    <div className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="routine-heading" className="font-display text-2xl text-[#141615]">

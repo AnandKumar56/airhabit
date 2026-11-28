@@ -27,13 +27,13 @@ body {
   margin: 0;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 .font-display {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Fraunces Variable", "Fraunces", Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.025em;
   font-feature-settings: "swsh" 0, "salt" 0, "liga" 1;
@@ -41,7 +41,7 @@ body {
 }
 
 .font-telemetry {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -80,7 +80,7 @@ body {
 }
 
 .leaflet-container {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   background-color: #EFECE4;
   border-radius: var(--radius-surface);
   z-index: 1;

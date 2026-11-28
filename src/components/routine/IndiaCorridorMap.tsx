@@ -1,4 +1,5 @@
 import { Bicycle, Table, Train } from "@phosphor-icons/react";
+import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import type { DomainDictionary } from "../../i18n/domainEn";
@@ -43,7 +44,7 @@ export function IndiaCorridorMap({
     commuteSwap.dailyCo2SavedGrams === 0;
 
   return (
-    <div className="surface-card p-6 sm:p-8 space-y-5">
+    <div className="surface-card p-4 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-2xl text-[#141615]">{dict.mapTitle}</h2>
         <button

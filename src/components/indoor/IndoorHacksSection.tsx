@@ -35,7 +35,7 @@ export function IndoorHacksSection({
     .replaceAll("{win}", safestVentilation.startLabelIst);
 
   return (
-    <section id="indoor" aria-labelledby="indoor-heading" className="surface-card p-6 sm:p-8 space-y-6">
+    <section id="indoor" aria-labelledby="indoor-heading" className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex items-center gap-2.5">
         <HouseLine size={22} weight="duotone" className="text-[#141615]" aria-hidden="true" />
         <h2 id="indoor-heading" className="font-display text-2xl text-[#141615]">
@@ -85,9 +85,9 @@ export function IndoorHacksSection({
           })}
         </Tabs.List>
 
-        <Tabs.Content value="zero" className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <Tabs.Content value="zero" className="mt-5 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
           {zeroCostList.map((hack) => (
-            <article key={hack.title} className="recessed-panel p-5 space-y-2">
+            <article key={hack.title} className="recessed-panel p-4 sm:p-5 space-y-2">
               <h3 className="text-sm font-semibold text-[#141615]">{hack.title}</h3>
               <p className="text-xs leading-relaxed text-[#141615]">{hack.action}</p>
               <p className="text-xs text-[#4F5451]">
@@ -120,3 +120,5 @@ export function IndoorHacksSection({
     </section>
   );
 }
+
+export default IndoorHacksSection;

@@ -43,7 +43,7 @@ export function CommunityBriefCard({
   }
 
   return (
-    <section aria-labelledby="community-heading" className="surface-card p-6 sm:p-8 space-y-4">
+    <section aria-labelledby="community-heading" className="surface-card p-4 sm:p-6 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
           <UsersThree size={22} weight="duotone" className="text-[#1E6B4F] mt-0.5 shrink-0" aria-hidden="true" />

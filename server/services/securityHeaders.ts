@@ -14,7 +14,7 @@ export function buildCspHeader(isProd: boolean, allowPreviewIframe = false): str
 
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com",
@@ -36,7 +36,7 @@ export function buildSecurityHeaders(
 
   if (isProd && !allowPreviewIframe) {
     headers["X-Frame-Options"] = "DENY";
-    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
   }
 
   return headers;

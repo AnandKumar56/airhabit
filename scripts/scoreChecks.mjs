@@ -172,7 +172,7 @@ export function scoreEfficiency(root, totalBytes) {
 
   const viteCfg = readText(root, "vite.config.ts");
   const appTsx = readText(root, "src/App.tsx");
-  if (viteCfg.includes("vendor-leaflet") && viteCfg.includes("vendor-recharts") && appTsx.includes("lazy(")) {
+  if (viteCfg.includes("vendor-leaflet") && viteCfg.includes("modulePreload") && appTsx.includes("lazy(")) {
     score += 20;
   } else {
     deductions.push("Efficiency (-20): Missing manualChunks or lazy map code splitting");

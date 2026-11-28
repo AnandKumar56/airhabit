@@ -1,22 +1,35 @@
 import type { LocaleCode } from "../types/household.js";
-import { DOMAIN_BN } from "./domainBn.js";
 import { DOMAIN_EN, type DomainDictionary } from "./domainEn.js";
-import { DOMAIN_HI } from "./domainHi.js";
 import { EN_COPY, type UiDictionary } from "./en.js";
-import { HI_COPY } from "./hi.js";
-import { BN_COPY } from "./regional.js";
 
-const DICTIONARIES: Record<LocaleCode, UiDictionary> = {
+const DICTIONARIES: Partial<Record<LocaleCode, UiDictionary>> = {
   en: EN_COPY,
-  hi: HI_COPY,
-  bn: BN_COPY,
 };
 
-const DOMAIN_DICTIONARIES: Record<LocaleCode, DomainDictionary> = {
+const DOMAIN_DICTIONARIES: Partial<Record<LocaleCode, DomainDictionary>> = {
   en: DOMAIN_EN,
-  hi: DOMAIN_HI,
-  bn: DOMAIN_BN,
 };
+
+export async function loadLocaleBundle(locale: LocaleCode): Promise<void> {
+  if (locale === "en") return;
+  if (locale === "hi" && (!DICTIONARIES.hi || !DOMAIN_DICTIONARIES.hi)) {
+    const [{ HI_COPY }, { DOMAIN_HI }] = await Promise.all([
+      import("./hi.js"),
+      import("./domainHi.js"),
+    ]);
+    DICTIONARIES.hi = HI_COPY;
+    DOMAIN_DICTIONARIES.hi = DOMAIN_HI;
+    return;
+  }
+  if (locale === "bn" && (!DICTIONARIES.bn || !DOMAIN_DICTIONARIES.bn)) {
+    const [{ BN_COPY }, { DOMAIN_BN }] = await Promise.all([
+      import("./regional.js"),
+      import("./domainBn.js"),
+    ]);
+    DICTIONARIES.bn = BN_COPY;
+    DOMAIN_DICTIONARIES.bn = DOMAIN_BN;
+  }
+}
 
 export function getDictionary(locale: LocaleCode): UiDictionary {
   return DICTIONARIES[locale] ?? EN_COPY;

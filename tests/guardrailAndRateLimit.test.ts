@@ -160,7 +160,7 @@ test("Security headers enforce strict DENY+HSTS in prod and permit framing in pr
 
   const strictProd = buildSecurityHeaders(true, false);
   assert.equal(strictProd["X-Frame-Options"], "DENY");
-  assert.equal(strictProd["Strict-Transport-Security"], "max-age=31536000; includeSubDomains");
+  assert.equal(strictProd["Strict-Transport-Security"], "max-age=31536000; includeSubDomains; preload");
   assert.ok(strictProd["Content-Security-Policy"].includes("frame-ancestors 'none'"));
 });
 

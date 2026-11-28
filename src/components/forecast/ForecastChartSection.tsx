@@ -1,20 +1,10 @@
 import { Clock, Table } from "@phosphor-icons/react";
 import { useState } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceArea,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import type { DomainDictionary } from "../../i18n/domainEn";
 import type { UiDictionary } from "../../i18n/en";
 import type { HourlyPoint, VentilationWindow } from "../../types/aqi";
 import { ForecastDataTable } from "./ForecastDataTable";
+import { ForecastSvgChart } from "./ForecastSvgChart";
 
 interface ForecastChartSectionProps {
   dict: UiDictionary;
@@ -44,7 +34,11 @@ export function ForecastChartSection({
   const showDualBreakdown = lead !== "pm25" && Math.abs(overallNaqi - pm25Naqi) > 5;
 
   return (
-    <section id="forecast" aria-labelledby="forecast-heading" className="surface-card p-6 sm:p-8 space-y-5">
+    <section
+      id="forecast"
+      aria-labelledby="forecast-heading"
+      className="surface-card p-4 sm:p-6 lg:p-8 space-y-5"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 id="forecast-heading" className="font-display text-2xl text-[#141615]">
@@ -76,53 +70,13 @@ export function ForecastChartSection({
         </button>
       </div>
 
-      <div className="h-64 w-full" role="region" aria-label={dict.chartAria}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={[...hourly]} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2DFD7" vertical={false} />
-            <XAxis
-              dataKey="timeIso"
-              tickFormatter={(iso: string) => (iso.includes("T") ? iso.split("T")[1].slice(0, 5) : iso)}
-              tick={{ fontSize: 11, fill: "#4F5451" }}
-              interval={7}
-              stroke="#E2DFD7"
-            />
-            <YAxis tick={{ fontSize: 11, fill: "#4F5451" }} stroke="#E2DFD7" width={40} unit="" />
-            <Tooltip
-              labelFormatter={(iso) => {
-                const match = hourly.find((h) => h.timeIso === String(iso));
-                return match ? match.labelIst : String(iso);
-              }}
-              contentStyle={{
-                backgroundColor: "#FFFFFF",
-                border: "1px solid #E2DFD7",
-                borderRadius: "12px",
-                fontSize: "12px",
-              }}
-            />
-            {safestVentilation.startIso && safestVentilation.endIso && (
-              <ReferenceArea
-                x1={safestVentilation.startIso}
-                x2={safestVentilation.endIso}
-                fill="#1E6B4F"
-                fillOpacity={0.22}
-                stroke="#1E6B4F"
-                strokeOpacity={0.5}
-              />
-            )}
-            <ReferenceLine y={60} stroke="#1E6B4F" strokeDasharray="4 4" />
-            <ReferenceLine y={120} stroke="#C2410C" strokeDasharray="4 4" />
-            <Area
-              type="monotone"
-              dataKey="pm25"
-              name={"PM2.5 (\u00b5g/m\u00b3)"}
-              stroke={accentColor}
-              strokeWidth={2}
-              fill={accentColor}
-              fillOpacity={0.14}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+      <div role="region" aria-label={dict.chartAria}>
+        <ForecastSvgChart
+          hourly={hourly}
+          safestVentilation={safestVentilation}
+          accentColor={accentColor}
+          ariaLabel={dict.chartAria}
+        />
       </div>
 
       {showTable && <ForecastDataTable dict={dict} domain={domain} hourly={hourly} />}

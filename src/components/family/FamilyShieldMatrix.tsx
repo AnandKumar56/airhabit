@@ -46,23 +46,23 @@ export function FamilyShieldMatrix({
   guidance,
 }: FamilyShieldMatrixProps) {
   return (
-    <section id="family" aria-labelledby="family-heading" className="surface-card p-6 sm:p-8 space-y-6">
+    <section id="family" aria-labelledby="family-heading" className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
       <div>
         <h2 id="family-heading" className="font-display text-2xl text-[#141615]">
           {dict.familyTitle}
         </h2>
-        <p className="mt-1 text-sm text-[#4F5451]">{dict.familySubtitle}</p>
+        <p className="mt-1 max-w-[68ch] text-sm text-[#4F5451]">{dict.familySubtitle}</p>
       </div>
 
       <FamilyMemberEditor dict={dict} domain={domain} profile={profile} onChangeProfile={onChangeProfile} />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
         {verdicts.map((item) => {
           const { label, color, Icon } = getVerdictPresentation(dict, item.verdict);
           const aiNote = guidance?.find((g) => g.memberId === item.memberId);
 
           return (
-            <article key={item.memberId} className="recessed-panel p-5 space-y-3">
+            <article key={item.memberId} className="recessed-panel p-4 sm:p-5 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-semibold text-[#141615]">{item.label}</h3>
@@ -102,3 +102,5 @@ export function FamilyShieldMatrix({
     </section>
   );
 }
+
+export default FamilyShieldMatrix;

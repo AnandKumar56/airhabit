@@ -90,7 +90,11 @@ export async function fetchLiveAqi(
   if (params.city) qs.set("city", params.city);
   if (params.state) qs.set("state", params.state);
 
-  const res = await fetch(`/api/aqi?${qs.toString()}`, { signal });
+  const res = await fetch(`/api/aqi?${qs.toString()}`, {
+    signal,
+    mode: "cors",
+    credentials: "same-origin",
+  });
   const data = await parseJsonSafely<LiveAqiSnapshot & { message?: string }>(res);
   if (!res.ok || !data) throw new Error(data?.message ?? "Live air quality data is unavailable.");
   return data;

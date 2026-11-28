@@ -44,7 +44,7 @@ export function AqiHeroTelemetry({
 
   if (!snapshot || isLoading) {
     return (
-      <section aria-busy="true" className="surface-card min-h-[390px] p-6 sm:p-8 space-y-4">
+      <section aria-busy="true" className="surface-card min-h-[390px] p-4 sm:p-6 lg:p-8 space-y-4">
         <div className="h-6 w-48 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-14 w-64 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-20 w-full animate-pulse rounded bg-[#EFECE4]" />
@@ -69,9 +69,9 @@ export function AqiHeroTelemetry({
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
       aria-live="polite"
       style={{ borderTopWidth: "3px", borderTopColor: snapshot.categoryHex }}
-      className="surface-card p-6 sm:p-8"
+      className="surface-card p-4 sm:p-6 lg:p-8"
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 lg:grid-cols-12 lg:items-start xl:gap-8">
         <div className="lg:col-span-7 space-y-5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#4F5451]">
             <MapPin size={15} weight="duotone" className="text-[#141615]" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function AqiHeroTelemetry({
             <h1 className="font-display text-3xl sm:text-5xl text-[#141615]">
               {snapshot.cityName}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm sm:text-base text-[#4F5451]">
+            <p className="mt-2 max-w-[68ch] text-sm sm:text-base text-[#4F5451]">
               {executiveSummary ?? dict.heroSubtitle}
             </p>
           </div>
@@ -139,7 +139,7 @@ export function AqiHeroTelemetry({
             </div>
             <p className="text-sm font-medium text-[#141615]">{invText}</p>
             {inversionExplanation && (
-              <p className="text-xs leading-relaxed text-[#4F5451]">{inversionExplanation}</p>
+              <p className="max-w-[68ch] text-xs leading-relaxed text-[#4F5451]">{inversionExplanation}</p>
             )}
             <div className="grid grid-cols-3 gap-3 pt-1 text-xs">
               <div>

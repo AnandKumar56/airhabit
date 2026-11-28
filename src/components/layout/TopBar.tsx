@@ -22,7 +22,7 @@ const LOCALE_OPTIONS: ReadonlyArray<{
 export function TopBar({ dict, locale, onLocaleChange, accentColor }: TopBarProps) {
   return (
     <header className="border-b border-[#E2DFD7] bg-[#F7F5F0]">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-4 sm:gap-8 px-3 sm:px-6 lg:px-8 xl:px-10 py-3.5">
         <a
           href="#top"
           className="flex items-center gap-2.5 text-[#141615] no-underline whitespace-nowrap shrink-0"
