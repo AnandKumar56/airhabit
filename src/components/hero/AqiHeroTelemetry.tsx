@@ -44,7 +44,7 @@ export function AqiHeroTelemetry({
 
   if (!snapshot || isLoading) {
     return (
-      <section aria-busy="true" className="surface-card p-6 sm:p-8 space-y-4">
+      <section aria-busy="true" className="surface-card min-h-[390px] p-6 sm:p-8 space-y-4">
         <div className="h-6 w-48 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-14 w-64 animate-pulse rounded bg-[#EFECE4]" />
         <div className="h-20 w-full animate-pulse rounded bg-[#EFECE4]" />

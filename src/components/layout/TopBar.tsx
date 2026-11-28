@@ -9,10 +9,14 @@ interface TopBarProps {
   accentColor: string;
 }
 
-const LOCALE_OPTIONS: ReadonlyArray<{ code: LocaleCode; label: string; aria: string }> = [
-  { code: "en", label: "EN", aria: "Switch language to English" },
-  { code: "hi", label: "\u0939\u093f\u0902", aria: "Switch language to Hindi" },
-  { code: "bn", label: "\u09ac\u09be\u0982", aria: "Switch language to Bengali" },
+const LOCALE_OPTIONS: ReadonlyArray<{
+  code: LocaleCode;
+  label: string;
+  ariaKey: "langEnAria" | "langHiAria" | "langBnAria";
+}> = [
+  { code: "en", label: "EN", ariaKey: "langEnAria" },
+  { code: "hi", label: "\u0939\u093f\u0902", ariaKey: "langHiAria" },
+  { code: "bn", label: "\u09ac\u09be\u0982", ariaKey: "langBnAria" },
 ];
 
 export function TopBar({ dict, locale, onLocaleChange, accentColor }: TopBarProps) {
@@ -53,7 +57,7 @@ export function TopBar({ dict, locale, onLocaleChange, accentColor }: TopBarProp
               <button
                 key={opt.code}
                 type="button"
-                aria-label={opt.aria}
+                aria-label={dict[opt.ariaKey]}
                 aria-pressed={active}
                 onClick={() => onLocaleChange(opt.code)}
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${

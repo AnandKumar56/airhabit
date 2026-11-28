@@ -4,8 +4,8 @@ export interface SecurityHeadersMap {
 
 export function buildCspHeader(isProd: boolean, allowPreviewIframe = false): string {
   const connectSrc = isProd
-    ? "connect-src 'self' https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org"
-    : "connect-src 'self' ws: wss: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org";
+    ? "connect-src 'self' https://tile.openstreetmap.org https://*.tile.openstreetmap.org"
+    : "connect-src 'self' ws: wss: https://tile.openstreetmap.org https://*.tile.openstreetmap.org";
 
   const frameAncestors =
     isProd && !allowPreviewIframe
@@ -17,7 +17,7 @@ export function buildCspHeader(isProd: boolean, allowPreviewIframe = false): str
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    "img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://unpkg.com",
+    "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com",
     connectSrc,
     frameAncestors,
   ].join("; ");

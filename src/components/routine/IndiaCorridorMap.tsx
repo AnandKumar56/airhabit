@@ -1,5 +1,4 @@
 import { Bicycle, Table, Train } from "@phosphor-icons/react";
-import L from "leaflet";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import type { DomainDictionary } from "../../i18n/domainEn";
@@ -7,6 +6,7 @@ import type { UiDictionary } from "../../i18n/en";
 import type { MetroPinReading } from "../../lib/apiClient";
 import type { AqiCategory, LiveAqiSnapshot } from "../../types/aqi";
 import type { CommuteSwapSummary } from "../../types/plan";
+import { createNaqiSvgIcon, markerAriaHandlers } from "./mapHelpers";
 
 interface IndiaCorridorMapProps {
   dict: UiDictionary;
@@ -15,21 +15,6 @@ interface IndiaCorridorMapProps {
   metros: readonly MetroPinReading[];
   commuteSwap: CommuteSwapSummary;
   onSelectMetro: (metro: MetroPinReading) => void;
-}
-
-function createNaqiSvgIcon(naqi: number, hex: string, isActive: boolean): L.DivIcon {
-  const size = isActive ? 38 : 32;
-  const stroke = isActive ? "#141615" : "#FFFFFF";
-  const html = `<svg width="${size}" height="${size}" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="18" cy="18" r="15" fill="${hex}" stroke="${stroke}" stroke-width="2.5" />
-    <text x="18" y="22" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">${naqi}</text>
-  </svg>`;
-  return L.divIcon({
-    html,
-    className: "airhabit-map-pin",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
 }
 
 function MapRecenter({ center }: { center: [number, number] }) {
@@ -49,12 +34,10 @@ export function IndiaCorridorMap({
   onSelectMetro,
 }: IndiaCorridorMapProps) {
   const [showTable, setShowTable] = useState(false);
-
-  const center: [number, number] = useMemo(() => {
-    if (snapshot) return [snapshot.latitude, snapshot.longitude];
-    return [22.9734, 78.6569];
-  }, [snapshot]);
-
+  const center: [number, number] = useMemo(
+    () => (snapshot ? [snapshot.latitude, snapshot.longitude] : [22.9734, 78.6569]),
+    [snapshot]
+  );
   const isOptimalTransit =
     commuteSwap.currentMode === commuteSwap.recommendedMode ||
     commuteSwap.dailyCo2SavedGrams === 0;
@@ -74,74 +57,78 @@ export function IndiaCorridorMap({
         </button>
       </div>
 
-      <div
-        role="region"
-        aria-label={dict.mapAria}
-        className="h-72 w-full overflow-hidden rounded-[12px] border border-[#E2DFD7]"
-      >
-        <MapContainer
-          center={center}
-          zoom={5}
-          scrollWheelZoom={false}
-          style={{ height: "100%", width: "100%" }}
+      <div className="space-y-1.5">
+        <div
+          role="region"
+          aria-label={dict.mapAria}
+          className="h-[340px] w-full overflow-hidden rounded-[12px] border border-[#E2DFD7]"
         >
-          <MapRecenter center={center} />
-          <TileLayer
-            attribution="&copy; OpenStreetMap contributors &copy; CARTO"
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          />
-          {metros.map((m) => {
-            const isActive =
-              snapshot !== null &&
-              Math.abs(snapshot.latitude - m.latitude) < 0.15 &&
-              Math.abs(snapshot.longitude - m.longitude) < 0.15;
-            const cat = domain.categories[m.category as AqiCategory] ?? m.category;
-            return (
-              <Marker
-                key={m.cityName}
-                position={[m.latitude, m.longitude]}
-                icon={createNaqiSvgIcon(m.naqi, m.categoryHex, isActive)}
-              >
-                <Popup>
-                  <div className="space-y-1 text-xs">
-                    <div className="font-semibold text-[#141615]">{m.cityName}</div>
-                    <div className="font-telemetry">
-                      {domain.naqiCol} {m.naqi} ({cat})
-                    </div>
-                    <div>
-                      {domain.pm25Col}: {m.pm25} {"\u00b5g/m\u00b3"}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onSelectMetro(m)}
-                      className="mt-1 rounded bg-[#141615] px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] cursor-pointer"
-                    >
-                      {domain.inspectCityBtn}
-                    </button>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
-          {snapshot &&
-            !metros.some(
-              (m) =>
+          <MapContainer
+            center={center}
+            zoom={5}
+            scrollWheelZoom={false}
+            attributionControl={false}
+            style={{ height: "100%", width: "100%" }}
+          >
+            <MapRecenter center={center} />
+            <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            {metros.map((m) => {
+              const isActive =
+                snapshot !== null &&
                 Math.abs(snapshot.latitude - m.latitude) < 0.15 &&
-                Math.abs(snapshot.longitude - m.longitude) < 0.15
-            ) && (
-              <Marker
-                position={[snapshot.latitude, snapshot.longitude]}
-                icon={createNaqiSvgIcon(snapshot.naqi, snapshot.categoryHex, true)}
-              >
-                <Popup>
-                  <div className="text-xs font-semibold">
-                    {snapshot.cityName}: {domain.naqiCol} {snapshot.naqi} (
-                    {domain.categories[snapshot.category] ?? snapshot.category})
-                  </div>
-                </Popup>
-              </Marker>
-            )}
-        </MapContainer>
+                Math.abs(snapshot.longitude - m.longitude) < 0.15;
+              const cat = domain.categories[m.category as AqiCategory] ?? m.category;
+              const markerLabel = `${m.cityName}: CPCB NAQI ${m.naqi}`;
+              return (
+                <Marker
+                  key={m.cityName}
+                  position={[m.latitude, m.longitude]}
+                  icon={createNaqiSvgIcon(m.naqi, m.categoryHex, isActive)}
+                  title={markerLabel}
+                  alt={markerLabel}
+                  eventHandlers={markerAriaHandlers(markerLabel)}
+                >
+                  <Popup>
+                    <div className="space-y-1 text-xs">
+                      <div className="font-semibold text-[#141615]">{m.cityName}</div>
+                      <div className="font-telemetry">{domain.naqiCol} {m.naqi} ({cat})</div>
+                      <div>{domain.pm25Col}: {m.pm25} {"\u00b5g/m\u00b3"}</div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectMetro(m)}
+                        className="mt-1 rounded bg-[#141615] px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] cursor-pointer"
+                      >
+                        {domain.inspectCityBtn}
+                      </button>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+            {snapshot &&
+              !metros.some(
+                (m) =>
+                  Math.abs(snapshot.latitude - m.latitude) < 0.15 &&
+                  Math.abs(snapshot.longitude - m.longitude) < 0.15
+              ) && (
+                <Marker
+                  position={[snapshot.latitude, snapshot.longitude]}
+                  icon={createNaqiSvgIcon(snapshot.naqi, snapshot.categoryHex, true)}
+                  title={`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`}
+                  alt={`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`}
+                  eventHandlers={markerAriaHandlers(`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`)}
+                >
+                  <Popup>
+                    <div className="text-xs font-semibold">
+                      {snapshot.cityName}: {domain.naqiCol} {snapshot.naqi} (
+                      {domain.categories[snapshot.category] ?? snapshot.category})
+                    </div>
+                  </Popup>
+                </Marker>
+              )}
+          </MapContainer>
+        </div>
+        <p className="text-[11px] text-[#4F5451]">Map data: OpenStreetMap contributors | Leaflet</p>
       </div>
 
       <div className="recessed-panel p-4 flex flex-wrap items-center justify-between gap-4 text-xs">

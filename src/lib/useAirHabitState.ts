@@ -15,6 +15,7 @@ import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine.js"
 import { buildInstantDeterministicPlan } from "./instantBrief.js";
 import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache.js";
 import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets.js";
+import { ensureRegionalFont } from "./regionalFontLoader.js";
 import type { LiveAqiSnapshot } from "../types/aqi.js";
 import type { EvaluatorPreset, HouseholdProfile, LocaleCode } from "../types/household.js";
 import type { AiActionPlanResponse } from "../types/plan.js";
@@ -54,6 +55,7 @@ export function useAirHabitState() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    ensureRegionalFont(locale);
   }, [locale]);
 
   const deterministicImpact = useMemo(() => {

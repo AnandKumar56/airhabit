@@ -86,6 +86,10 @@ body {
   z-index: 1;
 }
 
+.leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.95) brightness(1.03);
+}
+
 .airhabit-map-pin {
   background: transparent;
   border: none;

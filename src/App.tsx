@@ -77,6 +77,13 @@ export default function App() {
                 onRetry={() => void loadCityAtmosphere(coords, profile, locale)}
               />
 
+              {!snapshot && !aqiError && (
+                <div aria-busy="true" className="space-y-8">
+                  <div className="surface-card min-h-[340px] animate-pulse bg-[#EFECE4]/60 p-6 sm:p-8" />
+                  <div className="surface-card min-h-[320px] animate-pulse bg-[#EFECE4]/60 p-6 sm:p-8" />
+                </div>
+              )}
+
               {snapshot && (
                 <>
                   <ForecastChartSection
