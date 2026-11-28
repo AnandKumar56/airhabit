@@ -9,19 +9,19 @@
 }
 
 @font-face {
-  font-family: "Fraunces Variable";
+  font-family: "Fraunces";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 500;
+  src: url("@fontsource/fraunces/files/fraunces-latin-500-normal.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "JetBrains Mono Variable";
+  font-family: "JetBrains Mono";
   font-style: normal;
-  font-display: optional;
-  font-weight: 100 800;
-  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -61,7 +61,7 @@ body {
 }
 
 .font-display {
-  font-family: "Fraunces Variable", "Fraunces", Georgia, serif;
+  font-family: "Fraunces", Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.025em;
   font-feature-settings: "swsh" 0, "salt" 0, "liga" 1;
@@ -69,7 +69,7 @@ body {
 }
 
 .font-telemetry {
-  font-family: "JetBrains Mono Variable", "JetBrains Mono Fallback", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-family: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 

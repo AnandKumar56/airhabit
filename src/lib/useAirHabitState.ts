@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { getDictionary, getDomainDictionary, loadLocaleBundle } from "../i18n/index.js";
 import {
   fetchIndiaMetros,
@@ -8,14 +8,14 @@ import {
   type MetroPinReading,
 } from "./apiClient.js";
 import type { GeoTarget } from "./gpsResolver.js";
-import { buildDeterministicImpactBundle } from "./impact/memberVerdictEngine.js";
 import { notifyToast } from "./notifyToast.js";
 import { computeClientProfileHash, getCachedSessionPlan, setCachedSessionPlan } from "./planSessionCache.js";
+import { cancelIdleTask, scheduleIdleTask } from "./idleScheduler.js";
 import { EVALUATOR_PRESETS } from "./presets/evaluatorPresets.js";
 import { ensureRegionalFont } from "./regionalFontLoader.js";
 import type { LiveAqiSnapshot } from "../types/aqi.js";
 import type { EvaluatorPreset, HouseholdProfile, LocaleCode } from "../types/household.js";
-import type { AiActionPlanResponse } from "../types/plan.js";
+import type { AiActionPlanResponse, DeterministicImpactBundle } from "../types/plan.js";
 
 export function useAirHabitState() {
   const initialPreset = EVALUATOR_PRESETS[0];
@@ -27,13 +27,12 @@ export function useAirHabitState() {
   const [activePresetId, setActivePresetId] = useState<EvaluatorPreset["id"] | null>(initialPreset.id);
   const [profile, setProfile] = useState<HouseholdProfile>(initialPreset.profile);
   const [coords, setCoords] = useState<GeoTarget>({
-    lat: initialPreset.latitude,
-    lon: initialPreset.longitude,
-    city: initialPreset.cityName,
-    state: initialPreset.stateName,
+    lat: initialPreset.latitude, lon: initialPreset.longitude,
+    city: initialPreset.cityName, state: initialPreset.stateName,
   });
 
   const [snapshot, setSnapshot] = useState<LiveAqiSnapshot | null>(null);
+  const [deterministicImpact, setDeterministicImpact] = useState<DeterministicImpactBundle | null>(null);
   const [metros, setMetros] = useState<MetroPinReading[]>([]);
   const [plan, setPlan] = useState<AiActionPlanResponse | null>(null);
   const [loadingAqi, setLoadingAqi] = useState(true);
@@ -57,13 +56,17 @@ export function useAirHabitState() {
     ensureRegionalFont(locale);
   }, [locale]);
 
-  const deterministicImpact = useMemo(() => {
-    const safeSnap = snapshot ?? {
-      naqi: 120,
-      category: "Moderate" as const,
-      pollutants: [{ key: "pm25" as const, label: "PM2.5", value: 65, unit: "ug/m3", subIndex: 120 }],
-    };
-    return buildDeterministicImpactBundle(safeSnap, profile);
+  useEffect(() => {
+    if (!snapshot) return;
+    let cancelled = false;
+    const handle = scheduleIdleTask(() => {
+      void import("./impact/memberVerdictEngine.js").then(({ buildDeterministicImpactBundle }) => {
+        if (cancelled) return;
+        const nextImpact = buildDeterministicImpactBundle(snapshot, profile);
+        startTransition(() => setDeterministicImpact(nextImpact));
+      });
+    });
+    return () => { cancelled = true; cancelIdleTask(handle); };
   }, [snapshot, profile]);
 
   const runPlanSynthesis = useCallback(
@@ -79,7 +82,7 @@ export function useAirHabitState() {
       const profileHash = computeClientProfileHash(prof);
       const cached = getCachedSessionPlan(snap.cityName, snap.latitude, snap.longitude, profileHash, loc);
       if (cached && cached.meta?.locale === loc && cached.meta?.cityName === snap.cityName) {
-        setPlan(cached);
+        startTransition(() => setPlan(cached));
         setAiError(null);
         setGeneratingPlan(false);
         return;
@@ -87,14 +90,19 @@ export function useAirHabitState() {
 
       setGeneratingPlan(true);
       setAiError(null);
-
       try {
-        const [{ buildInstantDeterministicPlan }, { resolveServerPlan }] = await Promise.all([
-          import("./instantBrief.js"), import("./planSynthHelper.js"),
-        ]);
+        const [{ buildDeterministicImpactBundle }, { buildInstantDeterministicPlan }, { resolveServerPlan }] =
+          await Promise.all([
+            import("./impact/memberVerdictEngine.js"),
+            import("./instantBrief.js"),
+            import("./planSynthHelper.js"),
+          ]);
         if (controller.signal.aborted || reqId !== planReqIdRef.current) return;
         const impactNow = buildDeterministicImpactBundle(snap, prof);
-        startTransition(() => setPlan(buildInstantDeterministicPlan(snap, prof, impactNow, loc, profileHash)));
+        startTransition(() => {
+          setDeterministicImpact(impactNow);
+          setPlan(buildInstantDeterministicPlan(snap, prof, impactNow, loc, profileHash));
+        });
 
         const nextPlan = await resolveServerPlan(snap, prof, loc, controller.signal, translateSource);
         const stale = controller.signal.aborted || reqId !== planReqIdRef.current ||
@@ -120,7 +128,6 @@ export function useAirHabitState() {
       aqiAbortRef.current = controller;
       const reqId = ++aqiReqIdRef.current;
       planReqIdRef.current += 1;
-
       activeCityRef.current = target.city;
       activeLocaleRef.current = loc;
       setLoadingAqi(true);
@@ -133,7 +140,9 @@ export function useAirHabitState() {
         if (controller.signal.aborted || reqId !== aqiReqIdRef.current) return;
         setSnapshot(live);
         setLoadingAqi(false);
-        startTransition(() => void runPlanSynthesis(live, prof, loc, null));
+        scheduleIdleTask(() => {
+          if (reqId === aqiReqIdRef.current) void runPlanSynthesis(live, prof, loc, null);
+        });
       } catch (err) {
         if (controller.signal.aborted || reqId !== aqiReqIdRef.current) return;
         setAqiError(err instanceof Error ? err.message : getDictionary(loc).errAqiFallback);
@@ -151,10 +160,7 @@ export function useAirHabitState() {
 
   useEffect(() => {
     void loadCityAtmosphere(coords, profile, locale);
-    return () => {
-      aqiAbortRef.current?.abort();
-      planAbortRef.current?.abort();
-    };
+    return () => { aqiAbortRef.current?.abort(); planAbortRef.current?.abort(); };
     // Initial mount load only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -168,7 +174,9 @@ export function useAirHabitState() {
     return true;
   }
 
-  async function handleSelectPreset(preset: EvaluatorPreset) {
+  async function handleSelectPresetById(presetId: EvaluatorPreset["id"]) {
+    const preset = EVALUATOR_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
     setActivePresetId(preset.id);
     if (!(await applyLocaleState(preset.defaultLocale))) return;
     setProfile(preset.profile);
@@ -184,31 +192,23 @@ export function useAirHabitState() {
     void loadCityAtmosphere(target, profile, locale);
   }
 
-  function handleSelectCity(city: GeocodeResult) {
-    selectCoords({ lat: city.latitude, lon: city.longitude, city: city.name, state: city.state });
-  }
-
-  function handleSelectMetro(metro: MetroPinReading) {
-    selectCoords({ lat: metro.latitude, lon: metro.longitude, city: metro.cityName, state: metro.stateName });
-  }
-
-  function handleUseGps() {
-    void import("./gpsResolver.js").then(({ requestIndiaGpsLocation }) =>
-      requestIndiaGpsLocation(bundle.domain, selectCoords)
-    );
-  }
-
-  async function handleLocaleChange(nextLocale: LocaleCode) {
-    if (nextLocale === locale) return;
-    if (await applyLocaleState(nextLocale) && snapshot) {
-      void runPlanSynthesis(snapshot, profile, nextLocale, plan);
-    }
-  }
-
   return {
     locale, dict: bundle.dict, domain: bundle.domain, activePresetId, profile, setProfile,
-    coords, snapshot, metros, plan, loadingAqi, aqiError, generatingPlan, aiError,
-    deterministicImpact, runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros,
-    handleSelectPreset, handleSelectCity, handleSelectMetro, handleUseGps, handleLocaleChange,
+    coords, snapshot, deterministicImpact, metros, plan, loadingAqi, aqiError,
+    generatingPlan, aiError, runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros,
+    handleSelectPresetById,
+    handleSelectCity: (city: GeocodeResult) =>
+      selectCoords({ lat: city.latitude, lon: city.longitude, city: city.name, state: city.state }),
+    handleSelectMetro: (metro: MetroPinReading) =>
+      selectCoords({ lat: metro.latitude, lon: metro.longitude, city: metro.cityName, state: metro.stateName }),
+    handleUseGps: () =>
+      void import("./gpsResolver.js").then(({ requestIndiaGpsLocation }) =>
+        requestIndiaGpsLocation(bundle.domain, selectCoords)
+      ),
+    handleLocaleChange: async (nextLocale: LocaleCode) => {
+      if (nextLocale !== locale && (await applyLocaleState(nextLocale)) && snapshot) {
+        void runPlanSynthesis(snapshot, profile, nextLocale, plan);
+      }
+    },
   };
 }

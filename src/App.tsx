@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
-import { ForecastChartSection } from "./components/forecast/ForecastChartSection";
+import { GatedLazyPanel, SectionSkeleton } from "./components/common/GatedLazyPanel";
 import { AqiHeroTelemetry } from "./components/hero/AqiHeroTelemetry";
 import { LocationPresetBar } from "./components/hero/LocationPresetBar";
 import { SkipLink } from "./components/layout/SkipLink";
@@ -9,46 +9,37 @@ import { registerToastMount } from "./lib/notifyToast";
 import { useAirHabitState } from "./lib/useAirHabitState";
 import { useInViewOnce } from "./lib/useInViewOnce";
 
-const LazyToaster = lazy(() => import("sonner").then((m) => ({ default: m.Toaster })));
-
+const LazyForecastChartSection = lazy(() => import("./components/forecast/ForecastChartSection"));
 const LazyFamilyShieldMatrix = lazy(() => import("./components/family/FamilyShieldMatrix"));
 const LazyDailyRoutineSection = lazy(() => import("./components/routine/DailyRoutineSection"));
 const LazyIndiaCorridorMap = lazy(() => import("./components/routine/IndiaCorridorMap"));
 const LazyCommunityBriefCard = lazy(() => import("./components/routine/CommunityBriefCard"));
 const LazyIndoorHacksSection = lazy(() => import("./components/indoor/IndoorHacksSection"));
+const LazyToaster = lazy(() => import("sonner").then((m) => ({ default: m.Toaster })));
 
 const SHELL_CLS = "mx-auto w-full max-w-[1440px] 2xl:max-w-[1600px] px-3 sm:px-6 lg:px-8 xl:px-10";
-
-function SectionSkeleton({ heightClass }: { heightClass: string }) {
-  return (
-    <div
-      aria-busy="true"
-      className={`surface-card ${heightClass} animate-pulse bg-[#EFECE4]/60 p-4 sm:p-6 lg:p-8`}
-    />
-  );
-}
 
 export default function App() {
   const {
     locale, dict, domain, activePresetId, profile, setProfile, coords, snapshot,
-    metros, plan, loadingAqi, aqiError, generatingPlan, aiError, deterministicImpact,
-    runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros, handleSelectPreset,
+    deterministicImpact, metros, plan, loadingAqi, aqiError, generatingPlan, aiError,
+    runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros, handleSelectPresetById,
     handleSelectCity, handleSelectMetro, handleUseGps, handleLocaleChange,
   } = useAirHabitState();
 
   const [showToaster, setShowToaster] = useState(false);
 
+  const forecastGate = useInViewOnce("120px");
   const familyGate = useInViewOnce("120px");
   const routineGate = useInViewOnce("120px");
   const mapGate = useInViewOnce("120px");
+  const communityGate = useInViewOnce("120px");
   const indoorGate = useInViewOnce("120px");
 
   useEffect(() => registerToastMount(() => setShowToaster(true)), []);
 
   useEffect(() => {
-    if (snapshot && mapGate.inView) {
-      loadIndiaMetros();
-    }
+    if (snapshot && mapGate.inView) loadIndiaMetros();
   }, [snapshot, mapGate.inView, loadIndiaMetros]);
 
   return (
@@ -67,7 +58,7 @@ export default function App() {
             dict={dict}
             domain={domain}
             activePresetId={activePresetId}
-            onSelectPreset={handleSelectPreset}
+            onSelectPresetById={handleSelectPresetById}
             onSelectCity={handleSelectCity}
             onUseGps={handleUseGps}
             isLoading={loadingAqi}
@@ -93,38 +84,41 @@ export default function App() {
 
           {snapshot && (
             <>
-              <ForecastChartSection
-                dict={dict}
-                domain={domain}
-                hourly={snapshot.hourly48h}
-                safestVentilation={snapshot.safestVentilation}
-                accentColor={snapshot.categoryHex}
-              />
+              <GatedLazyPanel gateRef={forecastGate.ref} ready={forecastGate.inView} heightClass="min-h-[380px]">
+                <LazyForecastChartSection
+                  dict={dict}
+                  domain={domain}
+                  hourly={snapshot.hourly48h}
+                  safestVentilation={snapshot.safestVentilation}
+                  accentColor={snapshot.categoryHex}
+                />
+              </GatedLazyPanel>
 
-              <div ref={familyGate.ref} className="min-h-[420px]">
-                {familyGate.inView ? (
-                  <Suspense fallback={<SectionSkeleton heightClass="min-h-[420px]" />}>
-                    <LazyFamilyShieldMatrix
-                      dict={dict}
-                      domain={domain}
-                      profile={profile}
-                      onChangeProfile={setProfile}
-                      verdicts={deterministicImpact.memberVerdicts}
-                      guidance={plan?.memberGuidance}
-                    />
-                  </Suspense>
-                ) : (
-                  <SectionSkeleton heightClass="min-h-[420px]" />
-                )}
-              </div>
-
-              <section
-                aria-labelledby="routine-heading"
-                className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start"
+              <GatedLazyPanel
+                gateRef={familyGate.ref}
+                ready={familyGate.inView && Boolean(deterministicImpact)}
+                heightClass="min-h-[420px]"
               >
-                <div ref={routineGate.ref} className="lg:col-span-6 xl:col-span-6 min-h-[620px]">
-                  {routineGate.inView ? (
-                    <Suspense fallback={<SectionSkeleton heightClass="min-h-[620px]" />}>
+                {deterministicImpact && (
+                  <LazyFamilyShieldMatrix
+                    dict={dict}
+                    domain={domain}
+                    profile={profile}
+                    onChangeProfile={setProfile}
+                    verdicts={deterministicImpact.memberVerdicts}
+                    guidance={plan?.memberGuidance}
+                  />
+                )}
+              </GatedLazyPanel>
+
+              <section aria-labelledby="routine-heading" className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+                <div className="lg:col-span-6 xl:col-span-6">
+                  <GatedLazyPanel
+                    gateRef={routineGate.ref}
+                    ready={routineGate.inView && Boolean(deterministicImpact)}
+                    heightClass="min-h-[620px]"
+                  >
+                    {deterministicImpact && (
                       <LazyDailyRoutineSection
                         dict={dict}
                         domain={domain}
@@ -134,64 +128,64 @@ export default function App() {
                         aiError={aiError}
                         onRefreshPlan={() => void runPlanSynthesis(snapshot, profile, locale)}
                       />
-                    </Suspense>
-                  ) : (
-                    <SectionSkeleton heightClass="min-h-[620px]" />
-                  )}
+                    )}
+                  </GatedLazyPanel>
                 </div>
 
                 <div className="lg:col-span-6 xl:col-span-6 flex flex-col gap-6">
-                  <div ref={mapGate.ref} className="min-h-[520px]">
-                    <ErrorBoundary fallbackTitle={dict.mapUnavailable}>
-                      {mapGate.inView ? (
-                        <Suspense fallback={<SectionSkeleton heightClass="min-h-[520px]" />}>
-                          <LazyIndiaCorridorMap
-                            dict={dict}
-                            domain={domain}
-                            snapshot={snapshot}
-                            metros={metros}
-                            commuteSwap={deterministicImpact.commuteSwap}
-                            onSelectMetro={handleSelectMetro}
-                          />
-                        </Suspense>
-                      ) : (
-                        <SectionSkeleton heightClass="min-h-[520px]" />
+                  <ErrorBoundary fallbackTitle={dict.mapUnavailable}>
+                    <GatedLazyPanel
+                      gateRef={mapGate.ref}
+                      ready={mapGate.inView && Boolean(deterministicImpact)}
+                      heightClass="min-h-[520px]"
+                    >
+                      {deterministicImpact && (
+                        <LazyIndiaCorridorMap
+                          dict={dict}
+                          domain={domain}
+                          snapshot={snapshot}
+                          metros={metros}
+                          commuteSwap={deterministicImpact.commuteSwap}
+                          onSelectMetro={handleSelectMetro}
+                        />
                       )}
-                    </ErrorBoundary>
-                  </div>
+                    </GatedLazyPanel>
+                  </ErrorBoundary>
 
-                  {mapGate.inView ? (
-                    <Suspense fallback={<SectionSkeleton heightClass="min-h-[180px]" />}>
+                  <GatedLazyPanel
+                    gateRef={communityGate.ref}
+                    ready={communityGate.inView && Boolean(deterministicImpact)}
+                    heightClass="min-h-[180px]"
+                  >
+                    {deterministicImpact && (
                       <LazyCommunityBriefCard
                         dict={dict}
                         domain={domain}
                         snapshot={snapshot}
                         commuteSwap={deterministicImpact.commuteSwap}
                       />
-                    </Suspense>
-                  ) : (
-                    <SectionSkeleton heightClass="min-h-[180px]" />
-                  )}
+                    )}
+                  </GatedLazyPanel>
                 </div>
               </section>
 
-              <div ref={indoorGate.ref} className="min-h-[420px]">
-                {indoorGate.inView ? (
-                  <Suspense fallback={<SectionSkeleton heightClass="min-h-[420px]" />}>
-                    <LazyIndoorHacksSection
-                      dict={dict}
-                      domain={domain}
-                      roomSqFt={profile.roomSqFt}
-                      onChangeRoomSqFt={(roomSqFt) => setProfile({ ...profile, roomSqFt })}
-                      sizing={deterministicImpact.hepaSizing}
-                      safestVentilation={snapshot.safestVentilation}
-                      plan={plan}
-                    />
-                  </Suspense>
-                ) : (
-                  <SectionSkeleton heightClass="min-h-[420px]" />
+              <GatedLazyPanel
+                gateRef={indoorGate.ref}
+                ready={indoorGate.inView && Boolean(deterministicImpact)}
+                heightClass="min-h-[420px]"
+              >
+                {deterministicImpact && (
+                  <LazyIndoorHacksSection
+                    dict={dict}
+                    domain={domain}
+                    roomSqFt={profile.roomSqFt}
+                    onChangeRoomSqFt={(roomSqFt) => setProfile({ ...profile, roomSqFt })}
+                    sizing={deterministicImpact.hepaSizing}
+                    safestVentilation={snapshot.safestVentilation}
+                    plan={plan}
+                  />
                 )}
-              </div>
+              </GatedLazyPanel>
             </>
           )}
         </main>

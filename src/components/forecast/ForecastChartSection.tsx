@@ -90,3 +90,5 @@ export function ForecastChartSection({
     </section>
   );
 }
+
+export default ForecastChartSection;
