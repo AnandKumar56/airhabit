@@ -11,15 +11,24 @@
 @font-face {
   font-family: "Fraunces";
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 500;
   src: url("@fontsource/fraunces/files/fraunces-latin-500-normal.woff2") format("woff2");
 }
 
 @font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  size-adjust: 104%;
+}
+
+@font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 400 700;
   src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2") format("woff2");
 }
@@ -61,7 +70,7 @@ body {
 }
 
 .font-display {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.025em;
   font-feature-settings: "swsh" 0, "salt" 0, "liga" 1;
@@ -75,6 +84,7 @@ body {
 
 .surface-card { background-color: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-surface); }
 .recessed-panel { background-color: var(--bg-recessed); border-radius: var(--radius-surface); }
+.offscreen-panel { content-visibility: auto; contain-intrinsic-size: auto 400px; }
 
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 100;

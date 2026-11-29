@@ -60,6 +60,11 @@ export function AqiHeroTelemetry({
 
   const localizedCategory = domain.categories[snapshot.category] ?? snapshot.category;
   const localizedGrap = domain.grap[snapshot.grapStage] ?? snapshot.grapStage;
+  const winHeading =
+    snapshot.safestVentilation.windowType === "brief_flush_only"
+      ? dict.forecastWindowFlush
+      : dict.forecastWindowSafe;
+  const deterministicSummary = `${dict.heroSubtitle} ${winHeading}: ${snapshot.safestVentilation.startLabelIst} - ${snapshot.safestVentilation.endLabelIst}.`;
 
   return (
     <section
@@ -69,7 +74,7 @@ export function AqiHeroTelemetry({
     >
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 lg:grid-cols-12 lg:items-start xl:gap-8">
         <div className="lg:col-span-7 space-y-5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#4F5451]">
+          <div className="flex min-h-[20px] flex-wrap items-center gap-2 text-xs leading-5 text-[#4F5451]">
             <MapPin size={15} weight="duotone" className="text-[#141615]" aria-hidden="true" />
             <span className="font-medium text-[#141615]">{snapshot.stateName}</span>
             <span aria-hidden="true">/</span>
@@ -80,12 +85,12 @@ export function AqiHeroTelemetry({
             <span className="font-telemetry">{snapshot.provenance.updatedAtIst}</span>
           </div>
 
-          <div>
-            <h1 className="font-display text-3xl sm:text-5xl text-[#141615]">
+          <div className="min-h-[116px] sm:min-h-[124px]">
+            <h1 className="font-display text-3xl leading-[1.15] sm:text-5xl sm:leading-[1.1] text-[#141615]">
               {snapshot.cityName}
             </h1>
-            <p className="mt-2 max-w-[68ch] text-sm sm:text-base text-[#4F5451]">
-              {executiveSummary ?? dict.heroSubtitle}
+            <p className="mt-2 min-h-[44px] max-w-[68ch] text-sm leading-[1.45] sm:text-base text-[#4F5451]">
+              {executiveSummary ?? deterministicSummary}
             </p>
           </div>
 

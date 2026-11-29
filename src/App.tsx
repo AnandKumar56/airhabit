@@ -8,6 +8,7 @@ import { TopBar } from "./components/layout/TopBar";
 import { registerToastMount } from "./lib/notifyToast";
 import { useAirHabitState } from "./lib/useAirHabitState";
 import { useInViewOnce } from "./lib/useInViewOnce";
+import type { LiveAqiSnapshot } from "./types/aqi";
 
 const LazyForecastChartSection = lazy(() => import("./components/forecast/ForecastChartSection"));
 const LazyFamilyShieldMatrix = lazy(() => import("./components/family/FamilyShieldMatrix"));
@@ -19,24 +20,40 @@ const LazyToaster = lazy(() => import("sonner").then((m) => ({ default: m.Toaste
 
 const SHELL_CLS = "mx-auto w-full max-w-[1440px] 2xl:max-w-[1600px] px-3 sm:px-6 lg:px-8 xl:px-10";
 
-export default function App() {
+interface AppProps {
+  initialAqi?: LiveAqiSnapshot | null;
+}
+
+export default function App({ initialAqi = null }: AppProps) {
   const {
     locale, dict, domain, activePresetId, profile, setProfile, coords, snapshot,
     deterministicImpact, metros, plan, loadingAqi, aqiError, generatingPlan, aiError,
-    runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros, handleSelectPresetById,
-    handleSelectCity, handleSelectMetro, handleUseGps, handleLocaleChange,
-  } = useAirHabitState();
+    runPlanSynthesis, loadCityAtmosphere, loadIndiaMetros, enableImpactComputation,
+    handleSelectPresetById, handleSelectCity, handleSelectMetro, handleUseGps, handleLocaleChange,
+  } = useAirHabitState(initialAqi);
 
   const [showToaster, setShowToaster] = useState(false);
 
-  const forecastGate = useInViewOnce("120px");
-  const familyGate = useInViewOnce("120px");
-  const routineGate = useInViewOnce("120px");
-  const mapGate = useInViewOnce("120px");
-  const communityGate = useInViewOnce("120px");
-  const indoorGate = useInViewOnce("120px");
+  const forecastGate = useInViewOnce("160px");
+  const familyGate = useInViewOnce("160px");
+  const routineGate = useInViewOnce("160px");
+  const mapGate = useInViewOnce("160px");
+  const communityGate = useInViewOnce("160px");
+  const indoorGate = useInViewOnce("160px");
 
   useEffect(() => registerToastMount(() => setShowToaster(true)), []);
+
+  useEffect(() => {
+    if (familyGate.inView || routineGate.inView || mapGate.inView || communityGate.inView || indoorGate.inView) {
+      enableImpactComputation();
+    }
+  }, [familyGate.inView, routineGate.inView, mapGate.inView, communityGate.inView, indoorGate.inView, enableImpactComputation]);
+
+  useEffect(() => {
+    if (snapshot && routineGate.inView && !plan && !generatingPlan) {
+      void runPlanSynthesis(snapshot, profile, locale);
+    }
+  }, [snapshot, routineGate.inView, plan, generatingPlan, profile, locale, runPlanSynthesis]);
 
   useEffect(() => {
     if (snapshot && mapGate.inView) loadIndiaMetros();
@@ -45,33 +62,20 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen bg-[#F7F5F0] text-[#141615]">
       <SkipLink label={dict.skipToContent} />
-      <TopBar
-        dict={dict}
-        locale={locale}
-        onLocaleChange={handleLocaleChange}
-        accentColor={snapshot?.categoryHex ?? "#1E6B4F"}
-      />
+      <TopBar dict={dict} locale={locale} onLocaleChange={handleLocaleChange} accentColor={snapshot?.categoryHex ?? "#1E6B4F"} />
 
       <ErrorBoundary>
         <main id="main-content" className={`${SHELL_CLS} space-y-6 sm:space-y-8 py-6 sm:py-8`}>
           <LocationPresetBar
-            dict={dict}
-            domain={domain}
-            activePresetId={activePresetId}
-            onSelectPresetById={handleSelectPresetById}
-            onSelectCity={handleSelectCity}
-            onUseGps={handleUseGps}
-            isLoading={loadingAqi}
+            dict={dict} domain={domain} activePresetId={activePresetId}
+            onSelectPresetById={handleSelectPresetById} onSelectCity={handleSelectCity}
+            onUseGps={handleUseGps} isLoading={loadingAqi}
           />
 
           <AqiHeroTelemetry
-            dict={dict}
-            domain={domain}
-            snapshot={snapshot}
-            executiveSummary={plan?.executiveSummary}
-            inversionExplanation={plan?.inversionExplanation}
-            isLoading={loadingAqi}
-            errorMessage={aqiError}
+            dict={dict} domain={domain} snapshot={snapshot}
+            executiveSummary={plan?.executiveSummary} inversionExplanation={plan?.inversionExplanation}
+            isLoading={loadingAqi} errorMessage={aqiError}
             onRetry={() => void loadCityAtmosphere(coords, profile, locale)}
           />
 
@@ -94,19 +98,11 @@ export default function App() {
                 />
               </GatedLazyPanel>
 
-              <GatedLazyPanel
-                gateRef={familyGate.ref}
-                ready={familyGate.inView && Boolean(deterministicImpact)}
-                heightClass="min-h-[420px]"
-              >
+              <GatedLazyPanel gateRef={familyGate.ref} ready={familyGate.inView && Boolean(deterministicImpact)} heightClass="min-h-[420px]">
                 {deterministicImpact && (
                   <LazyFamilyShieldMatrix
-                    dict={dict}
-                    domain={domain}
-                    profile={profile}
-                    onChangeProfile={setProfile}
-                    verdicts={deterministicImpact.memberVerdicts}
-                    guidance={plan?.memberGuidance}
+                    dict={dict} domain={domain} profile={profile} onChangeProfile={setProfile}
+                    verdicts={deterministicImpact.memberVerdicts} guidance={plan?.memberGuidance}
                   />
                 )}
               </GatedLazyPanel>
@@ -169,20 +165,12 @@ export default function App() {
                 </div>
               </section>
 
-              <GatedLazyPanel
-                gateRef={indoorGate.ref}
-                ready={indoorGate.inView && Boolean(deterministicImpact)}
-                heightClass="min-h-[420px]"
-              >
+              <GatedLazyPanel gateRef={indoorGate.ref} ready={indoorGate.inView && Boolean(deterministicImpact)} heightClass="min-h-[420px]">
                 {deterministicImpact && (
                   <LazyIndoorHacksSection
-                    dict={dict}
-                    domain={domain}
-                    roomSqFt={profile.roomSqFt}
+                    dict={dict} domain={domain} roomSqFt={profile.roomSqFt}
                     onChangeRoomSqFt={(roomSqFt) => setProfile({ ...profile, roomSqFt })}
-                    sizing={deterministicImpact.hepaSizing}
-                    safestVentilation={snapshot.safestVentilation}
-                    plan={plan}
+                    sizing={deterministicImpact.hepaSizing} safestVentilation={snapshot.safestVentilation} plan={plan}
                   />
                 )}
               </GatedLazyPanel>
