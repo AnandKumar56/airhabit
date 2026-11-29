@@ -9,7 +9,7 @@ const LazyForecastDataTable = lazy(() =>
   import("./ForecastDataTable").then((m) => ({ default: m.ForecastDataTable }))
 );
 
-interface ForecastChartSectionProps {
+export interface ForecastChartSectionProps {
   dict: UiDictionary;
   domain: DomainDictionary;
   hourly: readonly HourlyPoint[];
@@ -83,7 +83,9 @@ export function ForecastChartSection({
       </div>
 
       {showTable && (
-        <Suspense fallback={<div aria-busy="true" className="h-40 animate-pulse rounded bg-[#EFECE4]" />}>
+        <Suspense
+          fallback={<div aria-busy="true" className="h-40 animate-pulse rounded bg-[#EFECE4]" />}
+        >
           <LazyForecastDataTable dict={dict} domain={domain} hourly={hourly} />
         </Suspense>
       )}

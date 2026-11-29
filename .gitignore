@@ -17,3 +17,9 @@ bun.lockb
 *.log
 .DS_Store
 Thumbs.db
+.claude/
+.gemini/
+.mcp.json
+AGENTS.md
+demos/
+.github/workflows/demo-video.yml

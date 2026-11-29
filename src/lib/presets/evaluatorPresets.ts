@@ -1,6 +1,6 @@
 import type { EvaluatorPreset } from "../../types/household.js";
 
-export const EVALUATOR_PRESETS: readonly EvaluatorPreset[] = [
+export const EVALUATOR_PRESETS: readonly [EvaluatorPreset, ...EvaluatorPreset[]] = [
   {
     id: "delhi_family",
     cityName: "New Delhi (Anand Vihar)",
@@ -73,7 +73,7 @@ export const EVALUATOR_PRESETS: readonly EvaluatorPreset[] = [
     id: "kolkata_elderly",
     cityName: "Kolkata (Ballygunge)",
     stateName: "West Bengal",
-    latitude: 22.5280,
+    latitude: 22.528,
     longitude: 88.3659,
     defaultLocale: "bn",
     profile: {

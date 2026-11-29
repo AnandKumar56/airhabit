@@ -30,7 +30,8 @@ export const EN_COPY = {
   toggleTableShow: "Show Accessible Data Table",
   toggleTableHide: "Hide Data Table",
   familyTitle: "Multi-Member Family Shield Matrix",
-  familySubtitle: "Same city reading, diverging protection verdicts by vulnerability and outdoor hours.",
+  familySubtitle:
+    "Same city reading, diverging protection verdicts by vulnerability and outdoor hours.",
   addMemberLabel: "Add Member",
   commuteModeLabel: "Primary Commute",
   commuteKmLabel: "Round-Trip km",
@@ -60,10 +61,12 @@ export const EN_COPY = {
   cadrRequiredLabel: "Required Clean Air Delivery (CADR)",
   tadkaClearLabel: "Tadka / Incense 90% Clear Time",
   societyTitle: "Community and Housing Society Alert",
-  societySubtitle: "Share verified local timing and low-emission steps with your RWA or neighbourhood WhatsApp group.",
+  societySubtitle:
+    "Share verified local timing and low-emission steps with your RWA or neighbourhood WhatsApp group.",
   societyCopyBtn: "Copy Society Smog Brief",
   retryLoad: "Retry Live Fetch",
-  aiDegradedNotice: "Deterministic health metrics are active. AI narrative is temporarily throttled.",
+  aiDegradedNotice:
+    "Deterministic health metrics are active. AI narrative is temporarily throttled.",
   footerNote: "AirHabit - Official CPCB NAQI and Open-Meteo Live Atmospheric Telemetry",
   navAria: "Primary sections",
   langAria: "Language switcher",
@@ -81,7 +84,8 @@ export const EN_COPY = {
   mapUnavailable: "Map view unavailable",
   errPlanFallback: "Unable to synthesize AI plan.",
   errAqiFallback: "Live AQI fetch failed.",
-  co2FormulaNote: "WRI India emission factors: petrol car 192 g/km, diesel 171 g/km, auto 98 g/km, two-wheeler 55 g/km, bus 34 g/km, metro 28 g/km.",
+  co2FormulaNote:
+    "WRI India emission factors: petrol car 192 g/km, diesel 171 g/km, auto 98 g/km, two-wheeler 55 g/km, bus 34 g/km, metro 28 g/km.",
   gPerDayUnit: "g/day",
   riskLow: "Low",
   riskModerate: "Moderate",

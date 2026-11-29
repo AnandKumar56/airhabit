@@ -1,26 +1,44 @@
+/**
+ * @fileoverview Indian city geocoding and reverse-GPS coordinate lookup routes.
+ */
+
 import { Router } from "express";
 import { z } from "zod";
+import { API_LIMITS, INDIA_BOUNDS } from "../../src/constants/airQuality.js";
 import { BoundedLruCache } from "../services/boundedCache.js";
+import { requireHttpMethods } from "../services/httpMethodGuard.js";
 import { searchIndiaCities } from "../services/openMeteoClient.js";
 import { reverseGeocodeIndia } from "../services/reverseGeocodeClient.js";
 
 const GeocodeQuerySchema = z.object({
-  q: z.string().trim().min(2, "Enter at least 2 characters.").max(80),
+  q: z.string().trim().min(2, "Enter at least 2 characters.").max(API_LIMITS.maxCityNameLength),
 });
 
 const ReverseQuerySchema = z.object({
-  lat: z.coerce.number().min(6.0, "Latitude must be within India.").max(38.0),
-  lon: z.coerce.number().min(68.0, "Longitude must be within India.").max(98.0),
+  lat: z.coerce
+    .number()
+    .finite()
+    .min(INDIA_BOUNDS.latMin, "Latitude must be within India.")
+    .max(INDIA_BOUNDS.latMax),
+  lon: z.coerce
+    .number()
+    .finite()
+    .min(INDIA_BOUNDS.lonMin, "Longitude must be within India.")
+    .max(INDIA_BOUNDS.lonMax),
 });
 
 const geocodeCache = new BoundedLruCache<Awaited<ReturnType<typeof searchIndiaCities>>>(
-  30 * 60 * 1000,
-  200
+  API_LIMITS.cacheTtlGeocodeMs,
+  API_LIMITS.maxCacheEntries
 );
 
 const CACHE_CONTROL_PUBLIC = "public, max-age=300, stale-while-revalidate=60";
 
+/** Express router for `/api/geocode` and `/api/geocode/reverse`. */
 export const geocodeRouter = Router();
+
+geocodeRouter.all("/", requireHttpMethods(["GET"]));
+geocodeRouter.all("/reverse", requireHttpMethods(["GET"]));
 
 geocodeRouter.get("/", async (req, res) => {
   const parsed = GeocodeQuerySchema.safeParse(req.query);

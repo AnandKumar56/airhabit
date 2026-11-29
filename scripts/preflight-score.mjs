@@ -16,13 +16,28 @@ function scoreTesting(root) {
   let score = 0;
   const deductions = [];
   const res = runSafe("npm run test:coverage");
-  const out = res.output;
-  const passMatch = out.match(/# pass (\d+)/);
-  const failMatch = out.match(/# fail (\d+)/);
-  const covMatch = out.match(/# all files\s*\|\s*([\d.]+)/);
+  const out = res.output.replace(new RegExp("\\u001b\\[[0-9;?]*[ -/]*[@-~]", "g"), "");
+  const tapPass = out.match(/# pass (\d+)/);
+  const vitestPass = Array.from(
+    out.matchAll(/Tests\s+(?:\d+\s+failed\s*\|\s*)?(\d+)\s+passed/g)
+  ).at(-1);
+  const tapFail = out.match(/# fail (\d+)/);
+  const vitestFail = Array.from(out.matchAll(/Tests\s+(\d+)\s+failed/g)).at(-1);
+  const tapCov = out.match(/# all files\s*\|\s*([\d.]+)/);
+  const vitestCov = Array.from(
+    out.matchAll(/All files\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*([\d.]+)/g)
+  ).at(-1);
 
+  const passMatch = tapPass ?? vitestPass;
+  const covMatch = tapCov ?? vitestCov;
   const passed = passMatch ? Number.parseInt(passMatch[1], 10) : 0;
-  const failed = failMatch ? Number.parseInt(failMatch[1], 10) : 1;
+  const failed = tapFail
+    ? Number.parseInt(tapFail[1], 10)
+    : vitestFail
+    ? Number.parseInt(vitestFail[1], 10)
+    : vitestPass
+    ? 0
+    : 1;
   const lineCov = covMatch ? Number.parseFloat(covMatch[1]) : 0;
 
   if (res.ok && failed === 0 && passed > 0) score += 30;

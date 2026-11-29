@@ -5,7 +5,7 @@ import type { HouseholdProfile, MaskType } from "../../types/household";
 import type { MemberGuidanceItem, MemberShieldVerdict, ShieldVerdict } from "../../types/plan";
 import { FamilyMemberEditor } from "./FamilyMemberEditor";
 
-interface FamilyShieldMatrixProps {
+export interface FamilyShieldMatrixProps {
   dict: UiDictionary;
   domain: DomainDictionary;
   profile: HouseholdProfile;
@@ -46,7 +46,11 @@ export function FamilyShieldMatrix({
   guidance,
 }: FamilyShieldMatrixProps) {
   return (
-    <section id="family" aria-labelledby="family-heading" className="surface-card p-4 sm:p-6 lg:p-8 space-y-6">
+    <section
+      id="family"
+      aria-labelledby="family-heading"
+      className="surface-card p-4 sm:p-6 lg:p-8 space-y-6"
+    >
       <div>
         <h2 id="family-heading" className="font-display text-2xl text-[#141615]">
           {dict.familyTitle}
@@ -54,7 +58,12 @@ export function FamilyShieldMatrix({
         <p className="mt-1 max-w-[68ch] text-sm text-[#4F5451]">{dict.familySubtitle}</p>
       </div>
 
-      <FamilyMemberEditor dict={dict} domain={domain} profile={profile} onChangeProfile={onChangeProfile} />
+      <FamilyMemberEditor
+        dict={dict}
+        domain={domain}
+        profile={profile}
+        onChangeProfile={onChangeProfile}
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
         {verdicts.map((item) => {
@@ -66,9 +75,14 @@ export function FamilyShieldMatrix({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-semibold text-[#141615]">{item.label}</h3>
-                  <p className="text-xs text-[#4F5451]">{getMaskLabel(dict, item.recommendedMask)}</p>
+                  <p className="text-xs text-[#4F5451]">
+                    {getMaskLabel(dict, item.recommendedMask)}
+                  </p>
                 </div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color }}>
+                <div
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold"
+                  style={{ color }}
+                >
                   <Icon size={17} weight="duotone" aria-hidden="true" />
                   <span>{label}</span>
                 </div>

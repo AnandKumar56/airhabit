@@ -115,7 +115,10 @@ export function setCachedSessionPlan(
       if (oldest) sessionStorage.removeItem(oldest);
     }
     const entry: StoredPlanEntry = { savedAt: Date.now(), plan };
-    sessionStorage.setItem(buildKey(cityName, lat, lon, profileHash, locale), JSON.stringify(entry));
+    sessionStorage.setItem(
+      buildKey(cityName, lat, lon, profileHash, locale),
+      JSON.stringify(entry)
+    );
   } catch {
     // Ignore storage quota errors cleanly
   }

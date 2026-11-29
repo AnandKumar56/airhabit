@@ -12,9 +12,12 @@
     "start": "tsx server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit && eslint src server api server.ts",
-    "test": "tsx --test tests/*.test.ts",
-    "test:coverage": "tsx --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-include='src/lib/**/*.ts' --test-coverage-include='server/routes/**/*.ts' --test-coverage-include='server/services/boundedCache.ts' --test-coverage-include='server/services/planGuardrail.ts' --test-coverage-include='server/services/planSchema.ts' --test-coverage-include='server/services/rateLimiter.ts' --test-coverage-include='server/services/securityHeaders.ts' --test-coverage-include='server/services/ttlCache.ts' tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src server api server.ts tests",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.ts\" \"api/**/*.ts\" server.ts \"tests/**/*.{ts,tsx}\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build",
     "preflight:score": "node scripts/preflight-score.mjs"
   },
   "dependencies": {
@@ -40,20 +43,29 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "^9.39.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/compression": "^1.8.1",
     "@types/express": "^4.17.21",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.0",
-    "eslint": "^10.16.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

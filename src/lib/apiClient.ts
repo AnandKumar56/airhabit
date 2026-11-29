@@ -1,7 +1,12 @@
-import type { LiveAqiSnapshot } from "../types/aqi.js";
-import type { HouseholdProfile, LocaleCode } from "../types/household.js";
-import type { AiActionPlanResponse, DeterministicImpactBundle, PlanApiResponse } from "../types/plan.js";
+/**
+ * @fileoverview Client HTTP fetchers for live Indian AQI telemetry, metro corridor pins,
+ * and geocoding lookup routes.
+ */
 
+import type { LiveAqiSnapshot } from "../types/aqi.js";
+import type { DeterministicImpactBundle } from "../types/plan.js";
+
+/** Matched Indian city entry returned by `/api/geocode`. */
 export interface GeocodeResult {
   name: string;
   state: string;
@@ -9,6 +14,7 @@ export interface GeocodeResult {
   longitude: number;
 }
 
+/** Reverse-geocoded Indian coordinate payload returned by `/api/geocode/reverse`. */
 export interface ReverseGeocodeResponse {
   city: string;
   state: string;
@@ -17,6 +23,7 @@ export interface ReverseGeocodeResponse {
   resolvedBy: "nominatim" | "nearest_city" | "coordinate_fallback";
 }
 
+/** Summary metro reading displayed on the India Corridor Map and table. */
 export interface MetroPinReading {
   cityName: string;
   stateName: string;
@@ -29,6 +36,9 @@ export interface MetroPinReading {
   inversionRisk: "low" | "moderate" | "high";
 }
 
+/**
+ * Typed error raised by AI synthesis endpoints preserving any fallback deterministic impact.
+ */
 export class PlanServiceError extends Error {
   readonly deterministicImpact?: DeterministicImpactBundle;
 
@@ -38,25 +48,10 @@ export class PlanServiceError extends Error {
   }
 }
 
-function serializeSnapshotPayload(snapshot: LiveAqiSnapshot) {
-  return {
-    cityName: snapshot.cityName,
-    stateName: snapshot.stateName,
-    latitude: snapshot.latitude,
-    longitude: snapshot.longitude,
-    naqi: snapshot.naqi,
-    category: snapshot.category,
-    categoryHex: snapshot.categoryHex,
-    grapStage: snapshot.grapStage,
-    prominentPollutant: snapshot.prominentPollutant,
-    isOfficialMinimumMet: snapshot.isOfficialMinimumMet,
-    pollutants: snapshot.pollutants,
-    inversion: snapshot.inversion,
-    safestVentilation: snapshot.safestVentilation,
-  };
-}
-
-async function parseJsonSafely<T>(res: Response): Promise<T | null> {
+/**
+ * Safely parses a Fetch JSON response body without throwing on malformed payloads.
+ */
+export async function parseJsonSafely<T>(res: Response): Promise<T | null> {
   try {
     return (await res.json()) as T;
   } catch {
@@ -64,13 +59,18 @@ async function parseJsonSafely<T>(res: Response): Promise<T | null> {
   }
 }
 
-export async function searchIndianCities(query: string, signal?: AbortSignal): Promise<GeocodeResult[]> {
+/** Searches Indian cities via `/api/geocode`. */
+export async function searchIndianCities(
+  query: string,
+  signal?: AbortSignal
+): Promise<GeocodeResult[]> {
   const res = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`, { signal });
   const data = await parseJsonSafely<{ results?: GeocodeResult[]; message?: string }>(res);
   if (!res.ok || !data) throw new Error(data?.message ?? "Unable to search Indian cities.");
   return Array.isArray(data.results) ? data.results : [];
 }
 
+/** Resolves GPS coordinates inside India via `/api/geocode/reverse`. */
 export async function fetchReverseGeocode(
   lat: number,
   lon: number,
@@ -82,6 +82,7 @@ export async function fetchReverseGeocode(
   return data;
 }
 
+/** Fetches full live CPCB NAQI telemetry and 48-hour forecast via `/api/aqi`. */
 export async function fetchLiveAqi(
   params: { lat: number; lon: number; city?: string; state?: string },
   signal?: AbortSignal
@@ -100,67 +101,11 @@ export async function fetchLiveAqi(
   return data;
 }
 
+/** Fetches live metro comparison readings via `/api/aqi/metros`. */
 export async function fetchIndiaMetros(signal?: AbortSignal): Promise<MetroPinReading[]> {
   const res = await fetch("/api/aqi/metros", { signal });
   const data = await parseJsonSafely<{ metros?: MetroPinReading[]; message?: string }>(res);
-  if (!res.ok || !data) throw new Error(data?.message ?? "Unable to load India metro map readings.");
+  if (!res.ok || !data)
+    throw new Error(data?.message ?? "Unable to load India metro map readings.");
   return Array.isArray(data.metros) ? data.metros : [];
-}
-
-export async function fetchGroundedActionPlan(
-  snapshot: LiveAqiSnapshot,
-  profile: HouseholdProfile,
-  locale: LocaleCode,
-  signal?: AbortSignal
-): Promise<PlanApiResponse> {
-  const res = await fetch("/api/plan", {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      locale,
-      profile,
-      snapshot: serializeSnapshotPayload(snapshot),
-    }),
-  });
-
-  const data = await parseJsonSafely<
-    PlanApiResponse & {
-      message?: string;
-      impact?: DeterministicImpactBundle;
-    }
-  >(res);
-  if (!res.ok || !data) {
-    throw new PlanServiceError(
-      data?.message ?? "AI plan generation is temporarily unavailable.",
-      data?.impact
-    );
-  }
-  return data;
-}
-
-export async function translateActionPlan(
-  sourcePlan: AiActionPlanResponse,
-  snapshot: LiveAqiSnapshot,
-  profile: HouseholdProfile,
-  targetLocale: LocaleCode,
-  signal?: AbortSignal
-): Promise<AiActionPlanResponse> {
-  const res = await fetch("/api/plan/translate", {
-    method: "POST",
-    signal,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      targetLocale,
-      profile,
-      snapshot: serializeSnapshotPayload(snapshot),
-      sourcePlan,
-    }),
-  });
-
-  const data = await parseJsonSafely<{ plan?: AiActionPlanResponse; message?: string }>(res);
-  if (!res.ok || !data?.plan) {
-    throw new PlanServiceError(data?.message ?? "Translation is temporarily unavailable.");
-  }
-  return data.plan;
 }

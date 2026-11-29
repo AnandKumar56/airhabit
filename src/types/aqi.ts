@@ -1,19 +1,11 @@
-export type AqiCategory =
-  | "Good"
-  | "Satisfactory"
-  | "Moderate"
-  | "Poor"
-  | "Very Poor"
-  | "Severe";
+export type AqiCategory = "Good" | "Satisfactory" | "Moderate" | "Poor" | "Very Poor" | "Severe";
 
 export type GrapStage = "None" | "Stage I" | "Stage II" | "Stage III" | "Stage IV";
 
 export type PollutantKey = "pm25" | "pm10" | "no2" | "so2" | "o3" | "co";
 
 export type InversionRegime =
-  | "thermal_inversion_lid"
-  | "shallow_mixing_layer"
-  | "dispersive_mixing";
+  "thermal_inversion_lid" | "shallow_mixing_layer" | "dispersive_mixing";
 
 export interface PollutantReading {
   key: PollutantKey;

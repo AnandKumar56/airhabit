@@ -1,8 +1,15 @@
+/**
+ * @fileoverview Reverse geocoding helper resolving Indian GPS coordinates via Nominatim
+ * with a nearest-metro fallback for offline or throttled environments.
+ */
+
+import { API_LIMITS } from "../../src/constants/airQuality.js";
 import { haversineKm } from "../../src/lib/aqi/haversine.js";
 import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities.js";
 import { BoundedLruCache } from "./boundedCache.js";
 import { coordCacheKey } from "./ttlCache.js";
 
+/** Normalized location metadata returned by GPS reverse lookup. */
 export interface ReverseGeocodeResult {
   city: string;
   state: string;
@@ -22,7 +29,10 @@ interface NominatimAddress {
   country_code?: string;
 }
 
-const reverseCache = new BoundedLruCache<ReverseGeocodeResult>(24 * 60 * 60 * 1000, 200);
+const reverseCache = new BoundedLruCache<ReverseGeocodeResult>(
+  API_LIMITS.cacheTtlReverseMs,
+  API_LIMITS.maxCacheEntries
+);
 
 function fallbackNearestIndiaCity(lat: number, lon: number): ReverseGeocodeResult {
   let nearestName = "";
@@ -57,10 +67,14 @@ function fallbackNearestIndiaCity(lat: number, lon: number): ReverseGeocodeResul
   };
 }
 
-export async function reverseGeocodeIndia(
-  lat: number,
-  lon: number
-): Promise<ReverseGeocodeResult> {
+/**
+ * Resolves GPS coordinates inside India to a human-readable city and state pair.
+ *
+ * @param lat Latitude inside India bounds.
+ * @param lon Longitude inside India bounds.
+ * @returns Location result resolved via Nominatim, metro proximity, or grid coordinates.
+ */
+export async function reverseGeocodeIndia(lat: number, lon: number): Promise<ReverseGeocodeResult> {
   const key = coordCacheKey(lat, lon);
   const cached = reverseCache.get(key);
   if (cached) return cached;
@@ -70,7 +84,7 @@ export async function reverseGeocodeIndia(
       `https://nominatim.openstreetmap.org/reverse?lat=${lat.toFixed(4)}` +
       `&lon=${lon.toFixed(4)}&format=jsonv2&accept-language=en&zoom=12`;
     const res = await fetch(url, {
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(API_LIMITS.upstreamTimeoutMs),
       headers: {
         "User-Agent": "AirHabitAssistant/1.0 (https://github.com)",
       },
@@ -84,12 +98,7 @@ export async function reverseGeocodeIndia(
     const payload = (await res.json()) as { address?: NominatimAddress };
     const addr = payload.address ?? {};
     const city =
-      addr.city ||
-      addr.town ||
-      addr.village ||
-      addr.suburb ||
-      addr.state_district ||
-      addr.county;
+      addr.city || addr.town || addr.village || addr.suburb || addr.state_district || addr.county;
 
     if (!city) {
       const fb = fallbackNearestIndiaCity(lat, lon);

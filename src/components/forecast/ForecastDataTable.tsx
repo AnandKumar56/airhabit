@@ -23,11 +23,21 @@ export function ForecastDataTable({ dict, domain, hourly }: ForecastDataTablePro
         <caption className="sr-only">{dict.forecastCaption}</caption>
         <thead>
           <tr className="border-b border-[#E2DFD7] text-[#4F5451]">
-            <th scope="col" className="py-2 pr-4 font-semibold">{domain.timeIstCol}</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">{domain.pm25UnitCol}</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">{domain.naqiCol}</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">{domain.blhCol}</th>
-            <th scope="col" className="py-2 font-semibold">{domain.inversionCol}</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">
+              {domain.timeIstCol}
+            </th>
+            <th scope="col" className="py-2 pr-4 font-semibold">
+              {domain.pm25UnitCol}
+            </th>
+            <th scope="col" className="py-2 pr-4 font-semibold">
+              {domain.naqiCol}
+            </th>
+            <th scope="col" className="py-2 pr-4 font-semibold">
+              {domain.blhCol}
+            </th>
+            <th scope="col" className="py-2 font-semibold">
+              {domain.inversionCol}
+            </th>
           </tr>
         </thead>
         <tbody>

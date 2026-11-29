@@ -18,13 +18,13 @@ You can also search any Indian city (e.g., Patna, Pune, Lucknow), switch languag
 | Challenge Requirement | Implementation & Proof | Core Modules |
 | :--- | :--- | :--- |
 | Live India AQI & Provenance | 35 km Haversine WAQI CPCB station gate + automatic Open-Meteo 11 km live grid fallback; displays `sourceName`, `stationOrGrid`, and IST timestamp | `server/routes/aqiRoute.ts`, `server/services/waqiClient.ts`, `server/services/openMeteoClient.ts` |
-| Official Indian CPCB NAQI | Piecewise linear sub-indices (0-500) for PM2.5, PM10, NO2, SO2, O3, CO; prominent pollutant & GRAP stage (I-IV) | `src/lib/aqi/cpcbCalculator.ts`, `src/lib/aqi/cpcbBreakpoints.ts` |
+| Official Indian CPCB NAQI | Piecewise linear sub-indices (0-500) for PM2.5, PM10, NO2, SO2, O3, CO; prominent pollutant & GRAP stage (I-IV) | `src/lib/aqi/cpcbCalculator.ts`, `src/lib/aqi/cpcbBreakpoints.ts`, `src/constants/airQuality.ts` |
 | Inversion & 48h Ventilation | 80m vs 2m thermal lapse delta, boundary layer height, and 48h IST safest cross-ventilation window | `src/lib/aqi/inversionDetector.ts`, `src/lib/aqi/ventilationWindow.ts`, `src/components/forecast/` |
-| Multi-Member Family Shield | Diverging `Go`, `Modify`, `Stay Indoors` verdicts and mask fit by age, respiratory profile, and outdoor hours | `src/lib/impact/memberVerdictEngine.ts`, `src/components/family/FamilyShieldMatrix.tsx` |
-| Low-Emission Commute & Receipts | WRI India g/km emission swap savings, household PM2.5 ug/day avoided, and Berkeley Earth cigarette-equivalents | `src/lib/impact/commuteCalculator.ts`, `src/components/routine/IndiaCorridorMap.tsx` |
-| Budget Indoor Air Hacks & CADR | Zero-cost tadka/seal steps, DIY Rs 1,500 box-fan HEPA build, and room-area CADR + tadka clear-time calculator | `src/lib/impact/indoorHepaSizing.ts`, `src/components/indoor/` |
+| Multi-Member Family Shield | Diverging `Go`, `Modify`, `Stay Indoors` verdicts and mask fit by age, respiratory profile, and outdoor hours | `src/lib/impact/memberVerdictEngine.ts`, `src/components/family/` |
+| Low-Emission Commute & Receipts | WRI India g/km emission swap savings, household PM2.5 ug/day avoided, and Berkeley Earth cigarette-equivalents | `src/lib/impact/commuteImpact.ts`, `src/components/routine/IndiaCorridorMap.tsx` |
+| Budget Indoor Air Hacks & CADR | Zero-cost tadka/seal steps, DIY Rs 1,500 box-fan HEPA build, and room-area CADR + tadka clear-time calculator | `src/lib/impact/hepaCadrCalculator.ts`, `src/components/indoor/` |
 | Community RWA Alert | 1-click localized WhatsApp brief with verified city NAQI, safest window, and shared commute tips | `src/components/routine/CommunityBriefCard.tsx` |
-| Multilingual Accessibility | Full EN / HI / BN parity, dynamic `<html lang>` sync, WCAG 2.1 AA contrast, and accessible chart/map tables | `src/i18n/*`, `src/lib/useAirHabitState.ts` |
+| Multilingual Accessibility | Full EN / HI / BN parity, dynamic `<html lang>` sync, live `role="status"` announcements, keyboard WAI-ARIA tabs/chart, and WCAG 2.1 AA contrast verified via `axe-core` | `src/i18n/*`, `src/lib/useAirHabitState.ts`, `src/components/layout/LiveStatusAnnouncer.tsx` |
 
 ## System Architecture
 
@@ -36,28 +36,28 @@ flowchart LR
   API -->|"Live 48h Grid + Weather"| METEO["Open-Meteo Air Quality & Forecast"]
   API -->|"Deterministic Physics + Impact"| MATH["TypeScript Engines (src/lib/aqi, src/lib/impact)"]
   MATH -->|"Immutable Ground-Truth Metrics"| GEMINI["Gemini 4 Hydrogen -> 3.5 Flash Lite Fallback"]
-  GEMINI -->|"JSON Schema + Numeric Guardrail"| API
+  GEMINI -->|"JSON Schema + Output Sanitizer + Guardrail"| API
 ```
 
-### Deterministic Math vs GenAI Boundary
+### Security, Testing & Accessibility Proof
 
-| Responsibility | Execution Layer | Ground Truth Rule |
-| :--- | :--- | :--- |
-| CPCB NAQI (0-500), GRAP Stage, Prominent Pollutant | Deterministic TypeScript (`src/lib/aqi/`) | Never estimated by LLM |
-| Thermal Inversion Risk & 48h Ventilation Window | Deterministic TypeScript (`src/lib/aqi/`) | Passed read-only to prompt |
-| Family Verdicts, Mask Fit, CO2/PM2.5 Savings, CADR | Deterministic TypeScript (`src/lib/impact/`) | Recomputed server-side in `/api/plan` |
-| Actionable Routine Prose & Multilingual Translation | Server-side `@google/genai` (`gemini-4-hydrogen`) | Checked by `planGuardrail.ts`; falls back cleanly if throttled |
+- **Security**: Strict `405 Method Not Allowed` with `Allow` headers across API routes, per-IP sliding-window rate limiters (`90/min` API, `60/min` AQI, `24/min` AI), `32kb` JSON payload cap, `AbortSignal.timeout` on every upstream HTTP and Gemini call, `<untrusted_household_input>` + `<untrusted_user_context>` prompt-injection isolation, response sanitization (`sanitizeModelOutputText`), 2-year HSTS (`max-age=63072000`), and strict CSP (`vercel.json` + `securityHeaders.ts`). Zero vulnerabilities reported by `npm audit --omit=dev`.
+- **Testing & Coverage**: Automated Vitest suite covering CPCB environmental physics, API routes/rate limiting/method enforcement/prompt-injection neutralization, interactive UI state (`LocationPresetBar`, `FamilyShieldMatrix`, `IndoorHacksSection`, `ForecastChartSection`, `ErrorBoundary`), and zero-violation `axe-core` WCAG accessibility checks.
+- **Performance**: Production build isolates React (`vendor-react`), defers Leaflet (`vendor-leaflet`) and below-the-fold modules behind interaction-armed `useInViewOnce`, inlines small entry CSS into `dist/index.html`, and preloads live `/api/aqi`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for full details.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for full specifications.
 
 ## Local Run & Verification
 
 ```bash
 npm install
 npm run dev              # Starts Express + Vite dev server on http://localhost:3000
-npm run lint             # Strict TypeScript check + ESLint across src/, server/, api/, server.ts
-npm test                 # Runs unit, CPCB physics, impact, guardrail, and security tests
-npm run build            # Builds Vite production bundle with lazy-loaded Leaflet & Recharts chunks
+npm run typecheck        # Strict TypeScript check with noUncheckedIndexedAccess
+npm run lint             # ESLint across src, server, api, server.ts, and tests (including jsx-a11y)
+npm run format:check     # Prettier formatting verification
+npm run test:coverage    # Runs Vitest unit, API, React UI, and axe-core accessibility tests with coverage thresholds
+npm run build            # Builds Vite production bundle with inline entry CSS and lazy-loaded Leaflet chunks
+npm run verify           # Runs typecheck, lint, format:check, test:coverage, and build sequentially
 ```
 
 ## Vercel Deployment & Environment Variables
@@ -68,6 +68,6 @@ npm run build            # Builds Vite production bundle with lazy-loaded Leafle
 | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | Recommended | Server-side Gemini API key for `/api/plan` and `/api/plan/translate` (app remains functional via deterministic fallback if unset) |
 | `WAQI_TOKEN` | Optional | Live WAQI/CPCB station token; Open-Meteo Live Grid operates automatically with zero API key |
-| `NODE_ENV` | Production: `production` | Enables strict HSTS + `X-Frame-Options: DENY` headers and static `dist/` serving |
+| `NODE_ENV` | Production: `production` | Enables strict 2-year HSTS + `X-Frame-Options: DENY` headers and static `dist/` serving |
 | `ALLOW_PREVIEW_IFRAME` | Optional (`false` in prod) | Set `true` only for embedded preview sandboxes; keep `false` on standalone Vercel production |
-| `APP_URL` | Optional | Canonical deployment origin for CORS/origin documentation |
+| `APP_URL` | Optional | Canonical deployment origin for reference |

@@ -1,7 +1,16 @@
+/**
+ * @fileoverview Server readiness health endpoint checking optional credential presence
+ * without exposing secret values or allowing client caching.
+ */
+
 import { Router } from "express";
+import { requireHttpMethods } from "../services/httpMethodGuard.js";
 import { formatIstTimestamp } from "../services/ttlCache.js";
 
+/** Express router for `/api/health`. */
 export const healthRouter = Router();
+
+healthRouter.use("/", requireHttpMethods(["GET"]));
 
 healthRouter.get("/", (_req, res) => {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();

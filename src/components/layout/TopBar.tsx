@@ -31,17 +31,32 @@ export function TopBar({ dict, locale, onLocaleChange, accentColor }: TopBarProp
           <span className="font-display text-xl font-medium tracking-tight">AirHabit</span>
         </a>
 
-        <nav aria-label={dict.navAria} className="hidden md:flex items-center gap-6 text-sm font-medium text-[#4F5451]">
-          <a href="#forecast" className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0">
+        <nav
+          aria-label={dict.navAria}
+          className="hidden md:flex items-center gap-6 text-sm font-medium text-[#4F5451]"
+        >
+          <a
+            href="#forecast"
+            className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0"
+          >
             {dict.navForecast}
           </a>
-          <a href="#family" className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0">
+          <a
+            href="#family"
+            className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0"
+          >
             {dict.navFamily}
           </a>
-          <a href="#routine" className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0">
+          <a
+            href="#routine"
+            className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0"
+          >
             {dict.navRoutine}
           </a>
-          <a href="#indoor" className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0">
+          <a
+            href="#indoor"
+            className="hover:text-[#141615] transition-colors whitespace-nowrap shrink-0"
+          >
             {dict.navIndoor}
           </a>
         </nav>

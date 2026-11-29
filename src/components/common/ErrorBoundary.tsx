@@ -1,5 +1,10 @@
+/**
+ * @fileoverview Accessible React ErrorBoundary catching rendering exceptions in feature
+ * panels and offering client cache reset or local view retry recovery.
+ */
+
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { clearAllClientCaches } from "../../lib/planSessionCache";
+import { clearAllClientCaches } from "../../lib/planSessionCache.js";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -12,6 +17,7 @@ interface ErrorBoundaryState {
   errorMessage: string;
 }
 
+/** Graceful error boundary rendering an accessible `role="alert"` recovery panel. */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = {
     hasError: false,

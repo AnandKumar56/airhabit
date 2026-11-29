@@ -1,7 +1,9 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { expect, test } from "vitest";
 import type { NextFunction, Request, Response } from "express";
-import { applyPlanNumericGuardrail } from "../server/services/planGuardrail.js";
+import {
+  applyPlanNumericGuardrail,
+  sanitizeModelOutputText,
+} from "../server/services/planGuardrail.js";
 import { createRateLimiter } from "../server/services/rateLimiter.js";
 import { buildSecurityHeaders } from "../server/services/securityHeaders.js";
 import { buildDeterministicImpactBundle } from "../src/lib/impact/memberVerdictEngine.js";
@@ -94,18 +96,30 @@ function makePlan(summary: string): AiActionPlanResponse {
   };
 }
 
-test("Numeric guardrail detects drifted AQI claim and strips em-dashes and orphan members", () => {
+test("Numeric guardrail detects drifted AQI claim and strips em-dashes, markup, and orphan members", () => {
   const snap = makeSnapshot(340);
   const impact = buildDeterministicImpactBundle(snap, EVALUATOR_PRESETS[0].profile);
   const emDash = String.fromCharCode(0x2014);
-  const drifted = makePlan(`Current NAQI 95 allows jogging ${emDash} stay light.`);
+  const drifted = makePlan(
+    `Current NAQI 95 allows jogging ${emDash} <script>alert(1)</script> stay light.`
+  );
 
   const checked = applyPlanNumericGuardrail(drifted, snap, impact);
-  assert.equal(checked.meta.guardrailAdjusted, true);
-  assert.ok(checked.executiveSummary.includes("Verified CPCB NAQI 340"));
-  assert.equal(checked.executiveSummary.includes(emDash), false);
-  assert.equal(checked.memberGuidance.length, 1);
-  assert.equal(checked.memberGuidance[0].memberId, "delhi_child");
+  expect(checked.meta.guardrailAdjusted).toBe(true);
+  expect(checked.executiveSummary).toContain("Verified CPCB NAQI 340");
+  expect(checked.executiveSummary).not.toContain(emDash);
+  expect(checked.executiveSummary).not.toContain("<script>");
+  expect(checked.memberGuidance.length).toBe(1);
+  expect(checked.memberGuidance[0]?.memberId).toBe("delhi_child");
+});
+
+test("sanitizeModelOutputText strips javascript URIs and HTML tags safely", () => {
+  const cleaned = sanitizeModelOutputText(
+    "<b>Safe</b> <untrusted_household_input>javascript:alert(1) Clean air"
+  );
+  expect(cleaned).not.toContain("<b>");
+  expect(cleaned).not.toContain("javascript:");
+  expect(cleaned).toContain("Clean air");
 });
 
 test("Numeric guardrail leaves accurate NAQI narrative unadjusted", () => {
@@ -114,7 +128,7 @@ test("Numeric guardrail leaves accurate NAQI narrative unadjusted", () => {
   const clean = makePlan("CPCB NAQI 340 in New Delhi calls for N95 protection.");
 
   const checked = applyPlanNumericGuardrail(clean, snap, impact);
-  assert.equal(Boolean(checked.meta.guardrailAdjusted), false);
+  expect(Boolean(checked.meta.guardrailAdjusted)).toBe(false);
 });
 
 test("Rate limiter enforces maxRequests and sends Retry-After header on 429", () => {
@@ -142,58 +156,39 @@ test("Rate limiter enforces maxRequests and sends Retry-After header on 429", ()
 
   limiter(req, res, next);
   limiter(req, res, next);
-  assert.equal(nextCount, 2);
+  expect(nextCount).toBe(2);
 
   limiter(req, res, next);
-  assert.equal(statusCode, 429);
-  assert.ok(Number(retryAfter) >= 1);
+  expect(statusCode).toBe(429);
+  expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
 });
 
-test("Security headers enforce strict DENY+HSTS in prod and permit framing in preview/dev", () => {
+test("Security headers enforce strict DENY, 2-year HSTS, and tight CSP in prod", () => {
   for (const headers of [buildSecurityHeaders(false, false), buildSecurityHeaders(true, true)]) {
-    assert.equal(headers["X-Frame-Options"], undefined);
-    const csp = headers["Content-Security-Policy"];
-    assert.ok(csp.includes("frame-ancestors 'self' https://aistudio.google.com https://*.googleusercontent.com https://*.google.com"));
-    assert.ok(csp.includes("https://unpkg.com"));
-    assert.ok(csp.includes("blob:"));
+    expect(headers["X-Frame-Options"]).toBeUndefined();
+    const csp = headers["Content-Security-Policy"] ?? "";
+    expect(csp).toContain("frame-ancestors 'self' https://aistudio.google.com");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
   }
 
   const strictProd = buildSecurityHeaders(true, false);
-  assert.equal(strictProd["X-Frame-Options"], "DENY");
-  assert.equal(strictProd["Strict-Transport-Security"], "max-age=31536000; includeSubDomains; preload");
-  assert.ok(strictProd["Content-Security-Policy"].includes("frame-ancestors 'none'"));
+  expect(strictProd["X-Frame-Options"]).toBe("DENY");
+  expect(strictProd["Strict-Transport-Security"]).toBe(
+    "max-age=63072000; includeSubDomains; preload"
+  );
+  expect(strictProd["Content-Security-Policy"] ?? "").toContain("frame-ancestors 'none'");
 });
 
 test("getCachedSessionPlan purges corrupt JSON or malformed shapes cleanly", () => {
-  const store = new Map<string, string>();
-  const mockStorage = {
-    get length() {
-      return store.size;
-    },
-    key(i: number) {
-      return Array.from(store.keys())[i] ?? null;
-    },
-    getItem(k: string) {
-      return store.get(k) ?? null;
-    },
-    setItem(k: string, v: string) {
-      store.set(k, v);
-    },
-    removeItem(k: string) {
-      store.delete(k);
-    },
-    clear() {
-      store.clear();
-    },
-  };
-  (globalThis as Record<string, unknown>).sessionStorage = mockStorage;
+  sessionStorage.clear();
   const key = `${SESSION_PLAN_PREFIX}delhi:28.64,77.31:hash:en`;
-  store.set(key, "{corrupt-json");
-  assert.equal(getCachedSessionPlan("Delhi", 28.64, 77.31, "hash", "en"), null);
-  assert.equal(store.has(key), false);
+  sessionStorage.setItem(key, "{corrupt-json");
+  expect(getCachedSessionPlan("Delhi", 28.64, 77.31, "hash", "en")).toBeNull();
+  expect(sessionStorage.getItem(key)).toBeNull();
 
-  store.set(key, JSON.stringify({ savedAt: Date.now(), plan: { badShape: true } }));
-  assert.equal(getCachedSessionPlan("Delhi", 28.64, 77.31, "hash", "en"), null);
-  assert.equal(store.has(key), false);
-  delete (globalThis as Record<string, unknown>).sessionStorage;
+  sessionStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), plan: { badShape: true } }));
+  expect(getCachedSessionPlan("Delhi", 28.64, 77.31, "hash", "en")).toBeNull();
+  expect(sessionStorage.getItem(key)).toBeNull();
+  sessionStorage.clear();
 });

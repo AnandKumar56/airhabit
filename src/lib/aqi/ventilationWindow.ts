@@ -1,3 +1,9 @@
+/**
+ * @fileoverview 48-hour IST safest cross-ventilation window selector scoring PM2.5,
+ * afternoon ozone excess, thermal inversion lid penalties, and boundary layer mixing.
+ */
+
+import { CPCB_HEALTH_CONSTANTS } from "../../constants/airQuality.js";
 import type { HourlyPoint, PollutantKey, VentilationWindow } from "../../types/aqi.js";
 import { computeSubIndex } from "./cpcbCalculator.js";
 
@@ -11,17 +17,28 @@ function resolvePairLeadPollutant(a: HourlyPoint, b: HourlyPoint): PollutantKey 
   const avgPm25Sub = (a.pm25SubIndex + b.pm25SubIndex) / 2;
   const avgO3Sub = (computeSubIndex("o3", a.o3) + computeSubIndex("o3", b.o3)) / 2;
   const avgOverall = (a.naqi + b.naqi) / 2;
-  if (avgO3Sub >= avgPm25Sub && avgO3Sub >= avgOverall - 5) {
-    return "o3";
-  }
-  if (a.prominentPollutant === b.prominentPollutant) {
-    return a.prominentPollutant;
-  }
+  if (avgO3Sub >= avgPm25Sub && avgO3Sub >= avgOverall - 5) return "o3";
+  if (a.prominentPollutant === b.prominentPollutant) return a.prominentPollutant;
   return avgOverall > avgPm25Sub + 10 ? b.prominentPollutant : "pm25";
 }
 
+function resolveWindowType(avgPm25: number, avgNaqi: number): VentilationWindow["windowType"] {
+  const severeOutdoor =
+    avgPm25 > CPCB_HEALTH_CONSTANTS.safeVentPm25Threshold ||
+    avgNaqi > CPCB_HEALTH_CONSTANTS.safeVentNaqiThreshold;
+  return severeOutdoor ? "brief_flush_only" : "safe_cross_ventilate";
+}
+
+/**
+ * Scans future daytime IST hourly pairs to locate the cleanest cross-ventilation window.
+ * Falls back cleanly to single-hour or overnight intervals when daytime data is absent.
+ *
+ * @param hourly Aligned 48-hour forecast timeline.
+ * @returns Optimal window start/end IST timestamps, averages, and safety classification.
+ */
 export function findSafestVentilationWindow(hourly: readonly HourlyPoint[]): VentilationWindow {
-  if (hourly.length === 0) {
+  const firstPoint = hourly[0];
+  if (!firstPoint) {
     return {
       startIso: "",
       endIso: "",
@@ -39,48 +56,44 @@ export function findSafestVentilationWindow(hourly: readonly HourlyPoint[]): Ven
   }
 
   if (hourly.length === 1) {
-    const p = hourly[0];
     return {
-      startIso: p.timeIso,
-      endIso: p.timeIso,
-      startLabelIst: p.labelIst,
-      endLabelIst: p.labelIst,
-      avgPm25: Number(p.pm25.toFixed(1)),
-      avgNaqi: p.naqi,
-      avgPm25Naqi: p.pm25SubIndex,
-      avgOverallNaqi: p.naqi,
-      avgO3: Number((p.o3 ?? 0).toFixed(1)),
-      leadPollutant: p.prominentPollutant ?? "pm25",
-      avgBoundaryLayerMeters: p.boundaryLayerMeters,
-      windowType: p.pm25 > 120 || p.naqi > 220 ? "brief_flush_only" : "safe_cross_ventilate",
+      startIso: firstPoint.timeIso,
+      endIso: firstPoint.timeIso,
+      startLabelIst: firstPoint.labelIst,
+      endLabelIst: firstPoint.labelIst,
+      avgPm25: Number(firstPoint.pm25.toFixed(1)),
+      avgNaqi: firstPoint.naqi,
+      avgPm25Naqi: firstPoint.pm25SubIndex,
+      avgOverallNaqi: firstPoint.naqi,
+      avgO3: Number((firstPoint.o3 ?? 0).toFixed(1)),
+      leadPollutant: firstPoint.prominentPollutant ?? "pm25",
+      avgBoundaryLayerMeters: firstPoint.boundaryLayerMeters,
+      windowType: resolveWindowType(firstPoint.pm25, firstPoint.naqi),
     };
   }
 
   const daytimeIndices: number[] = [];
   const allIndices: number[] = [];
-
   for (let i = 0; i < hourly.length - 1; i += 1) {
+    const pt = hourly[i];
+    if (!pt) continue;
     allIndices.push(i);
-    const h = hourly[i].hourIst;
-    if (h >= 7 && h <= 20) {
-      daytimeIndices.push(i);
-    }
+    if (pt.hourIst >= 7 && pt.hourIst <= 20) daytimeIndices.push(i);
   }
 
-  const candidateIndices = daytimeIndices.length > 0 ? daytimeIndices : allIndices;
-  let bestIndex = candidateIndices[0];
+  const candidates = daytimeIndices.length > 0 ? daytimeIndices : allIndices;
+  let bestIndex = candidates[0] ?? 0;
   let bestScore = Number.POSITIVE_INFINITY;
 
-  for (const idx of candidateIndices) {
+  for (const idx of candidates) {
     const a = hourly[idx];
     const b = hourly[idx + 1];
+    if (!a || !b) continue;
     const avgPm25Sub = (a.pm25SubIndex + b.pm25SubIndex) / 2;
     const avgO3Sub = (computeSubIndex("o3", a.o3) + computeSubIndex("o3", b.o3)) / 2;
     const ozoneExcess = Math.max(0, avgO3Sub - 100) * 0.65;
     const penalty = (inversionPenalty(a.inversionRisk) + inversionPenalty(b.inversionRisk)) / 2;
-    const avgBlh = (a.boundaryLayerMeters + b.boundaryLayerMeters) / 2;
-    const blhCredit = Math.min(avgBlh / 90, 10);
-
+    const blhCredit = Math.min((a.boundaryLayerMeters + b.boundaryLayerMeters) / 2 / 90, 10);
     const score = avgPm25Sub + ozoneExcess + penalty - blhCredit;
     if (score < bestScore) {
       bestScore = score;
@@ -88,14 +101,11 @@ export function findSafestVentilationWindow(hourly: readonly HourlyPoint[]): Ven
     }
   }
 
-  const first = hourly[bestIndex];
-  const second = hourly[bestIndex + 1];
+  const first = hourly[bestIndex] ?? firstPoint;
+  const second = hourly[bestIndex + 1] ?? first;
   const avgPm25 = Number(((first.pm25 + second.pm25) / 2).toFixed(1));
   const avgPm25Naqi = Math.round((first.pm25SubIndex + second.pm25SubIndex) / 2);
   const avgOverallNaqi = Math.round((first.naqi + second.naqi) / 2);
-  const avgO3 = Number((((first.o3 ?? 0) + (second.o3 ?? 0)) / 2).toFixed(1));
-  const avgBlh = Math.round((first.boundaryLayerMeters + second.boundaryLayerMeters) / 2);
-  const leadPollutant = resolvePairLeadPollutant(first, second);
 
   return {
     startIso: first.timeIso,
@@ -106,9 +116,11 @@ export function findSafestVentilationWindow(hourly: readonly HourlyPoint[]): Ven
     avgNaqi: avgOverallNaqi,
     avgPm25Naqi,
     avgOverallNaqi,
-    avgO3,
-    leadPollutant,
-    avgBoundaryLayerMeters: avgBlh,
-    windowType: avgPm25 > 120 || avgOverallNaqi > 220 ? "brief_flush_only" : "safe_cross_ventilate",
+    avgO3: Number((((first.o3 ?? 0) + (second.o3 ?? 0)) / 2).toFixed(1)),
+    leadPollutant: resolvePairLeadPollutant(first, second),
+    avgBoundaryLayerMeters: Math.round(
+      (first.boundaryLayerMeters + second.boundaryLayerMeters) / 2
+    ),
+    windowType: resolveWindowType(avgPm25, avgOverallNaqi),
   };
 }

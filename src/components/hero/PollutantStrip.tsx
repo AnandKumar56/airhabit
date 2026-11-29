@@ -15,7 +15,9 @@ export function PollutantStrip({ domain, pollutants, prominentPollutant }: Pollu
         return (
           <div key={item.key} className="min-w-0">
             <div className="flex items-center gap-1.5 text-xs text-[#4F5451]">
-              <span className={isProminent ? "font-semibold text-[#141615]" : ""}>{item.label}</span>
+              <span className={isProminent ? "font-semibold text-[#141615]" : ""}>
+                {item.label}
+              </span>
               {isProminent && (
                 <span className="text-[11px] font-medium text-[#141615]">{domain.leadBadge}</span>
               )}

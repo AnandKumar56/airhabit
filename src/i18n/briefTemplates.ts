@@ -32,27 +32,39 @@ export interface BriefTemplateSet {
 
 export const BRIEF_TEMPLATES: Record<LocaleCode, BriefTemplateSet> = {
   en: {
-    summary: "{city} is currently at CPCB NAQI {naqi} ({cat}) led by {lead}. Follow the {start}-{end} ventilation window and member-specific mask verdicts below.",
-    invLid: "A positive vertical temperature inversion (+{delta} C aloft, mixing height {blh} m) is trapping ground-level emissions.",
-    invShallow: "Air is not thermally inverted ({delta} C delta), though shallow mixing ({blh} m) or light wind ({wind} km/h) slows pollutant dispersal.",
-    invDispersive: "Active vertical mixing ({blh} m height, {wind} km/h wind) is dispersing surface emissions steadily.",
+    summary:
+      "{city} is currently at CPCB NAQI {naqi} ({cat}) led by {lead}. Follow the {start}-{end} ventilation window and member-specific mask verdicts below.",
+    invLid:
+      "A positive vertical temperature inversion (+{delta} C aloft, mixing height {blh} m) is trapping ground-level emissions.",
+    invShallow:
+      "Air is not thermally inverted ({delta} C delta), though shallow mixing ({blh} m) or light wind ({wind} km/h) slows pollutant dispersal.",
+    invDispersive:
+      "Active vertical mixing ({blh} m height, {wind} km/h wind) is dispersing surface emissions steadily.",
     slots: {
       morningHead: "Morning Kitchen and School Prep",
-      morningStep1: "Keep exterior windows sealed during peak morning accumulation and start exhaust ventilation before cooking.",
-      morningStep2: "Equip commuting and school members according to their individual shield verdict.",
+      morningStep1:
+        "Keep exterior windows sealed during peak morning accumulation and start exhaust ventilation before cooking.",
+      morningStep2:
+        "Equip commuting and school members according to their individual shield verdict.",
       morningWhy: "Morning rush-hour traffic coincides with slower overnight vertical dispersion.",
       middayHead: "Targeted Cross-Ventilation Window",
-      middayStepSafe: "Open cross-windows between {start} and {end} when PM2.5 drops to {avgPm25} ug/m3.",
-      middayStepFlush: "Outdoor pollution stays elevated; allow only a brief 10-minute cross-flush around {start}.",
-      middayWhy: "Midday solar warming lifts mixing height to {blh} m for cleaner indoor-outdoor air exchange.",
+      middayStepSafe:
+        "Open cross-windows between {start} and {end} when PM2.5 drops to {avgPm25} ug/m3.",
+      middayStepFlush:
+        "Outdoor pollution stays elevated; allow only a brief 10-minute cross-flush around {start}.",
+      middayWhy:
+        "Midday solar warming lifts mixing height to {blh} m for cleaner indoor-outdoor air exchange.",
       eveningHead: "Cleaner Commute and Zero Indoor Smoke",
       eveningStep1: "Shift from {curMode} toward {recMode} to cut {co2} g CO2/day.",
-      eveningStep2: "Avoid agarbatti, dhoop, or mosquito coils indoors and run wet-mopping instead of dry sweeping.",
-      eveningWhy: "Cooling evening air compresses the boundary layer and traps indoor particulate spikes.",
+      eveningStep2:
+        "Avoid agarbatti, dhoop, or mosquito coils indoors and run wet-mopping instead of dry sweeping.",
+      eveningWhy:
+        "Cooling evening air compresses the boundary layer and traps indoor particulate spikes.",
       nightHead: "Night Seal and Sleep Protection",
       nightStep1: "Close outer balcony gaps and run bedroom HEPA filtration at {cadr} m3/h.",
       nightStep2: "Clear kitchen aerosols for {clearMin} minutes before retiring to bedrooms.",
-      nightWhy: "Overnight radiative cooling causes surface particulate buildup inside unsealed bedrooms.",
+      nightWhy:
+        "Overnight radiative cooling causes surface particulate buildup inside unsealed bedrooms.",
     },
     memberStay: "Keep {label} indoors during outdoor peaks; use {mask} only for essential trips.",
     memberModify: "Limit strenuous outdoor duration for {label} and wear {mask}.",
@@ -61,9 +73,11 @@ export const BRIEF_TEMPLATES: Record<LocaleCode, BriefTemplateSet> = {
     commuteNote: "Choosing {recMode} over {curMode} prevents {co2} g/day of urban tailpipe CO2.",
   },
   hi: {
-    summary: "{city} में वर्तमान CPCB NAQI {naqi} ({cat}) है और प्रमुख प्रदूषक {lead} है। नीचे दिए गए {start}-{end} वेंटिलेशन समय और परिवार सलाह का पालन करें।",
+    summary:
+      "{city} में वर्तमान CPCB NAQI {naqi} ({cat}) है और प्रमुख प्रदूषक {lead} है। नीचे दिए गए {start}-{end} वेंटिलेशन समय और परिवार सलाह का पालन करें।",
     invLid: "ऊपरी हवा गर्म होने (+{delta} C अंतर, ऊंचाई {blh} m) से जमीन के पास धुंध और कण फंसे हुए हैं।",
-    invShallow: "थर्मल इन्वर्जन ढक्कन नहीं है ({delta} C अंतर), पर कम ऊंचाई ({blh} m) या धीमी हवा ({wind} km/h) से फैलाव धीमा है।",
+    invShallow:
+      "थर्मल इन्वर्जन ढक्कन नहीं है ({delta} C अंतर), पर कम ऊंचाई ({blh} m) या धीमी हवा ({wind} km/h) से फैलाव धीमा है।",
     invDispersive: "सक्रिय मिश्रण ({blh} m ऊंचाई, {wind} km/h हवा) जमीनी प्रदूषण को लगातार फैला रहा है।",
     slots: {
       morningHead: "सुबह की रसोई और स्कूल तैयारी",
@@ -73,7 +87,8 @@ export const BRIEF_TEMPLATES: Record<LocaleCode, BriefTemplateSet> = {
       middayHead: "सुरक्षित क्रॉस-वेंटिलेशन समय",
       middayStepSafe: "{start} से {end} के बीच खिड़कियां खोलें जब PM2.5 घटकर {avgPm25} ug/m3 रह जाता है।",
       middayStepFlush: "बाहरी हवा खराब है; केवल {start} के आसपास 10 मिनट का त्वरित फ्लश करें।",
-      middayWhy: "दोपहर की धूप से मिक्सिंग ऊंचाई {blh} m तक उठती है जिससे ताजी हवा का आदान-प्रदान सुरक्षित होता है।",
+      middayWhy:
+        "दोपहर की धूप से मिक्सिंग ऊंचाई {blh} m तक उठती है जिससे ताजी हवा का आदान-प्रदान सुरक्षित होता है।",
       eveningHead: "स्वच्छ यात्रा और धुआं-रहित घर",
       eveningStep1: "रोजाना {co2} g CO2 बचाने के लिए {curMode} के बजाय {recMode} का उपयोग करें।",
       eveningStep2: "बंद कमरे में अगरबत्ती, धूप या कॉइल न जलाएं और सूखे झाड़ू के बजाय गीला पोछा लगाएं।",
@@ -90,9 +105,12 @@ export const BRIEF_TEMPLATES: Record<LocaleCode, BriefTemplateSet> = {
     commuteNote: "{curMode} की जगह {recMode} चुनने से प्रतिदिन {co2} g CO2 उत्सर्जन कम होता है।",
   },
   bn: {
-    summary: "{city} শহরে বর্তমান CPCB NAQI {naqi} ({cat}) এবং প্রধান দূষক {lead}। নিচের {start}-{end} ভেন্টিলেশন সময় ও পারিবারিক নির্দেশনা অনুসরণ করুন।",
-    invLid: "উপরের স্তরের উষ্ণ বায়ু (+{delta} C পার্থক্য, উচ্চতা {blh} m) মাটির কাছাকাছি ধোঁয়াশা আটকে রাখছে।",
-    invShallow: "তাপীয় ইনভার্শন নেই ({delta} C পার্থক্য), তবে কম উচ্চতা ({blh} m) বা মৃদু বাতাস ({wind} km/h) দূষণ সরতে দেরি করছে।",
+    summary:
+      "{city} শহরে বর্তমান CPCB NAQI {naqi} ({cat}) এবং প্রধান দূষক {lead}। নিচের {start}-{end} ভেন্টিলেশন সময় ও পারিবারিক নির্দেশনা অনুসরণ করুন।",
+    invLid:
+      "উপরের স্তরের উষ্ণ বায়ু (+{delta} C পার্থক্য, উচ্চতা {blh} m) মাটির কাছাকাছি ধোঁয়াশা আটকে রাখছে।",
+    invShallow:
+      "তাপীয় ইনভার্শন নেই ({delta} C পার্থক্য), তবে কম উচ্চতা ({blh} m) বা মৃদু বাতাস ({wind} km/h) দূষণ সরতে দেরি করছে।",
     invDispersive: "সক্রিয় বায়ু মিশ্রণ ({blh} m উচ্চতা, {wind} km/h বাতাস) দূষণ ক্রমাগত সরিয়ে দিচ্ছে।",
     slots: {
       morningHead: "সকালের রান্না ও স্কুল প্রস্তুতি",

@@ -1,12 +1,23 @@
+/**
+ * @fileoverview Express application factory shared between local Node development
+ * (`server.ts`) and Vercel serverless deployments (`api/index.ts`).
+ */
+
 import compression from "compression";
 import express from "express";
+import { API_LIMITS } from "../src/constants/airQuality.js";
 import { aqiRouter } from "./routes/aqiRoute.js";
 import { geocodeRouter } from "./routes/geocodeRoute.js";
 import { healthRouter } from "./routes/healthRoute.js";
 import { planRouter } from "./routes/planRoute.js";
+import { apiNotFoundHandler } from "./services/httpMethodGuard.js";
 import { createRateLimiter } from "./services/rateLimiter.js";
 import { buildSecurityHeaders } from "./services/securityHeaders.js";
 
+/**
+ * Maps JSON body parser errors (413 oversized payload, 400 malformed JSON) and unexpected
+ * middleware exceptions to structured JSON error payloads without leaking stack traces.
+ */
 export function jsonErrorHandler(
   err: unknown,
   _req: express.Request,
@@ -29,6 +40,12 @@ export function jsonErrorHandler(
   });
 }
 
+/**
+ * Instantiates the hardened AirHabit API Express app with compression, security headers,
+ * per-IP sliding-window rate limits, bounded JSON body size, and strict route routers.
+ *
+ * @returns Configured Express application instance ready for listening or Vercel export.
+ */
 export function createApiApp(): express.Express {
   const isProd = process.env.NODE_ENV === "production";
   const allowPreviewIframe = process.env.ALLOW_PREVIEW_IFRAME === "true";
@@ -48,14 +65,16 @@ export function createApiApp(): express.Express {
 
   app.use(express.json({ limit: "32kb" }));
 
-  const generalLimiter = createRateLimiter(90, 60 * 1000);
-  const planLimiter = createRateLimiter(24, 60 * 1000);
+  const generalLimiter = createRateLimiter(API_LIMITS.generalRateLimitPerMin, 60 * 1000);
+  const aqiLimiter = createRateLimiter(API_LIMITS.aqiRateLimitPerMin, 60 * 1000);
+  const planLimiter = createRateLimiter(API_LIMITS.planRateLimitPerMin, 60 * 1000);
 
   app.use("/api", generalLimiter);
   app.use("/api/health", healthRouter);
   app.use("/api/geocode", geocodeRouter);
-  app.use("/api/aqi", aqiRouter);
+  app.use("/api/aqi", aqiLimiter, aqiRouter);
   app.use("/api/plan", planLimiter, planRouter);
+  app.use("/api", apiNotFoundHandler);
   app.use(jsonErrorHandler);
 
   return app;

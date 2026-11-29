@@ -6,7 +6,7 @@ import type { UiDictionary } from "../../i18n/en";
 import type { LiveAqiSnapshot } from "../../types/aqi";
 import type { CommuteSwapSummary } from "../../types/plan";
 
-interface CommunityBriefCardProps {
+export interface CommunityBriefCardProps {
   dict: UiDictionary;
   domain: DomainDictionary;
   snapshot: LiveAqiSnapshot;
@@ -46,7 +46,12 @@ export function CommunityBriefCard({
     <section aria-labelledby="community-heading" className="surface-card p-4 sm:p-6 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
-          <UsersThree size={22} weight="duotone" className="text-[#1E6B4F] mt-0.5 shrink-0" aria-hidden="true" />
+          <UsersThree
+            size={22}
+            weight="duotone"
+            className="text-[#1E6B4F] mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           <div>
             <h2 id="community-heading" className="font-display text-2xl text-[#141615]">
               {dict.societyTitle}

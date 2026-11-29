@@ -107,18 +107,23 @@ export const DOMAIN_EN = {
   zeroCostDefaults: [
     {
       title: "Tadka Exhaust Isolation",
-      action: "Close kitchen-to-bedroom doors and switch on chimney or exhaust fan 2 minutes before heating oil.",
+      action:
+        "Close kitchen-to-bedroom doors and switch on chimney or exhaust fan 2 minutes before heating oil.",
       impactWhy: "Prevents 180-220 C oil aerosols from spiking bedroom PM2.5 above 300 ug/m3.",
     },
     {
       title: "Wet Mop vs Dry Jhadu",
-      action: "Replace dry broom sweeping with damp mopping and wet microfibre wiping on window sills.",
-      impactWhy: "Dry sweeping resuspends settled PM10 and coarse road dust back into child breathing height.",
+      action:
+        "Replace dry broom sweeping with damp mopping and wet microfibre wiping on window sills.",
+      impactWhy:
+        "Dry sweeping resuspends settled PM10 and coarse road dust back into child breathing height.",
     },
     {
       title: "Zero Smoldering Inside Closed Rooms",
-      action: "Pause evening agarbatti, dhoop, and mosquito coils when outdoor NAQI exceeds 200; use physical net screens.",
-      impactWhy: "One smoldering coil in a sealed bedroom emits fine particulate mass equal to multiple cigarettes.",
+      action:
+        "Pause evening agarbatti, dhoop, and mosquito coils when outdoor NAQI exceeds 200; use physical net screens.",
+      impactWhy:
+        "One smoldering coil in a sealed bedroom emits fine particulate mass equal to multiple cigarettes.",
     },
   ],
   diyStepsDefaults: [
@@ -127,8 +132,10 @@ export const DOMAIN_EN = {
     "Seal all four side edges with wide packing or duct tape to stop unfiltered air bypass.",
     "Run on medium speed in the sleeping room 45 minutes before bedtime with doors closed.",
   ],
-  purifierTipTemplate: "Run purifier on high for {min} minutes right after cooking or closing the {win} ventilation window, then drop to silent sleep mode overnight.",
-  societyTemplate: "[AirHabit RWA Air Brief - {city}] Current CPCB NAQI: {naqi} ({cat}). Safest cross-ventilation window: {start} to {end}. Society actions: (1) Shift dry compound sweeping to damp sweeping; (2) Stop open leaf/waste burning and diesel car idling at gates; (3) Carpool or use {commute} today.",
+  purifierTipTemplate:
+    "Run purifier on high for {min} minutes right after cooking or closing the {win} ventilation window, then drop to silent sleep mode overnight.",
+  societyTemplate:
+    "[AirHabit RWA Air Brief - {city}] Current CPCB NAQI: {naqi} ({cat}). Safest cross-ventilation window: {start} to {end}. Society actions: (1) Shift dry compound sweeping to damp sweeping; (2) Stop open leaf/waste burning and diesel car idling at gates; (3) Carpool or use {commute} today.",
 };
 
 export type DomainDictionary = typeof DOMAIN_EN;

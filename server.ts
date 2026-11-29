@@ -29,7 +29,7 @@ async function startLocalServer(): Promise<void> {
 
   app.use(jsonErrorHandler);
   app.listen(port, "0.0.0.0", () => {
-    console.log(`AirHabit server listening on http://localhost:${port}`);
+    console.info(`AirHabit server listening on http://localhost:${port}`);
   });
 }
 

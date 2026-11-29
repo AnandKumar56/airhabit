@@ -1,6 +1,12 @@
+/**
+ * @fileoverview Commute CO2 savings calculator using WRI India / TERI emission factors.
+ */
+
+import { API_LIMITS, CPCB_HEALTH_CONSTANTS } from "../../constants/airQuality.js";
 import type { CommuteMode } from "../../types/household.js";
 import type { CommuteSwapSummary } from "../../types/plan.js";
 
+/** Lifecycle passenger-kilometer CO2 intensity (`g CO2 / pkm`) for Indian urban modes. */
 export const INDIA_CO2_G_PER_PKM: Record<CommuteMode, number> = {
   petrol_car: 150,
   diesel_car: 135,
@@ -11,7 +17,14 @@ export const INDIA_CO2_G_PER_PKM: Record<CommuteMode, number> = {
   cycle_or_walk: 0,
 };
 
-export function recommendLowerEmissionMode(current: CommuteMode, roundTripKm: number, naqi: number): CommuteMode {
+/**
+ * Recommends a lower-emission commute mode accounting for round-trip distance and ambient NAQI.
+ */
+export function recommendLowerEmissionMode(
+  current: CommuteMode,
+  roundTripKm: number,
+  naqi: number
+): CommuteMode {
   if (current === "cycle_or_walk") {
     return naqi > 250 ? "metro_rail" : "cycle_or_walk";
   }
@@ -30,13 +43,19 @@ export function recommendLowerEmissionMode(current: CommuteMode, roundTripKm: nu
   return "city_bus";
 }
 
+/**
+ * Computes daily grams and monthly kilograms of CO2 avoided by adopting a cleaner commute swap.
+ */
 export function computeCommuteSwap(
   currentMode: CommuteMode,
   roundTripKm: number,
   naqi: number,
   overrideTarget?: CommuteMode
 ): CommuteSwapSummary {
-  const safeKm = Math.max(0, Math.min(120, Number.isFinite(roundTripKm) ? roundTripKm : 0));
+  const safeKm = Math.max(
+    0,
+    Math.min(API_LIMITS.maxRoundTripKm, Number.isFinite(roundTripKm) ? roundTripKm : 0)
+  );
   const recommendedMode = overrideTarget ?? recommendLowerEmissionMode(currentMode, safeKm, naqi);
 
   const currentFactor = INDIA_CO2_G_PER_PKM[currentMode];
@@ -45,7 +64,9 @@ export function computeCommuteSwap(
   const currentDailyCo2Grams = Math.round(currentFactor * safeKm);
   const recommendedDailyCo2Grams = Math.round(recommendedFactor * safeKm);
   const dailyCo2SavedGrams = Math.max(0, currentDailyCo2Grams - recommendedDailyCo2Grams);
-  const monthlyCo2SavedKg = Number(((dailyCo2SavedGrams * 22) / 1000).toFixed(1));
+  const monthlyCo2SavedKg = Number(
+    ((dailyCo2SavedGrams * CPCB_HEALTH_CONSTANTS.workingDaysPerMonth) / 1000).toFixed(1)
+  );
 
   return {
     currentMode,

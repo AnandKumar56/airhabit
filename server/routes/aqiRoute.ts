@@ -1,23 +1,51 @@
+/**
+ * @fileoverview Live Indian air-quality and metro corridor Express endpoints backed by
+ * bounded LRU caching, 35 km WAQI CPCB gating, and Open-Meteo atmospheric fallback.
+ */
+
 import { Router } from "express";
 import { z } from "zod";
-import { coUgM3ToMgM3, computeCpcbNaqi } from "../../src/lib/aqi/cpcbCalculator.js";
-import { findSafestVentilationWindow } from "../../src/lib/aqi/ventilationWindow.js";
+import { API_LIMITS, INDIA_BOUNDS } from "../../src/constants/airQuality.js";
 import { INDIA_METRO_PINS } from "../../src/lib/presets/indiaCities.js";
 import type { LiveAqiSnapshot } from "../../src/types/aqi.js";
+import { assembleLiveAqiSnapshot } from "../services/aqiSnapshotResolver.js";
 import { BoundedLruCache } from "../services/boundedCache.js";
+import { requireHttpMethods } from "../services/httpMethodGuard.js";
 import { fetchOpenMeteoAtmosphere } from "../services/openMeteoClient.js";
 import { coordCacheKey, formatIstTimestamp } from "../services/ttlCache.js";
 import { fetchWaqiStation } from "../services/waqiClient.js";
 
 const AqiQuerySchema = z.object({
-  lat: z.coerce.number().min(6.0, "Latitude must be within India (6-38 N).").max(38.0),
-  lon: z.coerce.number().min(68.0, "Longitude must be within India (68-98 E).").max(98.0),
-  city: z.string().trim().max(80).optional(),
-  state: z.string().trim().max(80).optional(),
+  lat: z.coerce
+    .number()
+    .finite()
+    .min(INDIA_BOUNDS.latMin, "Latitude must be within India (6-38 N).")
+    .max(INDIA_BOUNDS.latMax),
+  lon: z.coerce
+    .number()
+    .finite()
+    .min(INDIA_BOUNDS.lonMin, "Longitude must be within India (68-98 E).")
+    .max(INDIA_BOUNDS.lonMax),
+  city: z.string().trim().max(API_LIMITS.maxCityNameLength).optional(),
+  state: z.string().trim().max(API_LIMITS.maxCityNameLength).optional(),
 });
 
-const aqiCache = new BoundedLruCache<LiveAqiSnapshot>(10 * 60 * 1000, 200);
+const PUBLIC_TELEMETRY_CACHE = "public, max-age=300, stale-while-revalidate=60";
 
+const aqiCache = new BoundedLruCache<LiveAqiSnapshot>(
+  API_LIMITS.cacheTtlAqiMs,
+  API_LIMITS.maxCacheEntries
+);
+
+/**
+ * Resolves a live Indian AQI snapshot for coordinates, hitting the LRU cache first.
+ *
+ * @param lat Target latitude within India.
+ * @param lon Target longitude within India.
+ * @param cityName City label attached to provenance.
+ * @param stateName State label attached to provenance.
+ * @returns Cached or freshly fetched LiveAqiSnapshot.
+ */
 export async function resolveLiveAqiSnapshot(
   lat: number,
   lon: number,
@@ -44,58 +72,17 @@ export async function resolveLiveAqiSnapshot(
     throw new Error("Live atmospheric telemetry providers are unreachable.");
   }
 
-  const meteo = meteoResult.value;
   const waqi = waqiResult.status === "fulfilled" ? waqiResult.value : null;
-  const waqiAccepted = Boolean(waqi && waqi.accepted);
-
-  const pm25 = (waqiAccepted ? waqi?.pm25UgM3 : null) ?? meteo.currentAq.pm2_5 ?? null;
-  const pm10 = (waqiAccepted ? waqi?.pm10UgM3 : null) ?? meteo.currentAq.pm10 ?? null;
-  const no2 = meteo.currentAq.nitrogen_dioxide ?? null;
-  const so2 = meteo.currentAq.sulphur_dioxide ?? null;
-  const o3 = meteo.currentAq.ozone ?? null;
-  const coMgM3 =
-    typeof meteo.currentAq.carbon_monoxide === "number"
-      ? coUgM3ToMgM3(meteo.currentAq.carbon_monoxide)
-      : null;
-
-  const cpcb = computeCpcbNaqi({ pm25, pm10, no2, so2, o3, coMgM3 });
-  const safestVentilation = findSafestVentilationWindow(meteo.hourly48h);
-
-  let stationOrGrid = `Grid ${lat.toFixed(2)}N, ${lon.toFixed(2)}E`;
-  if (waqiAccepted && waqi) {
-    stationOrGrid =
-      waqi.stationDistanceKm !== null
-        ? `${waqi.stationName} (${waqi.stationDistanceKm} km)`
-        : waqi.stationName;
-  } else if (waqi && !waqi.accepted && waqi.stationDistanceKm !== null) {
-    stationOrGrid = `Open-Meteo 11 km Grid (nearest CPCB station ${Math.round(waqi.stationDistanceKm)} km away)`;
-  }
-
-  const snapshot: LiveAqiSnapshot = {
-    cityName: cityName || `Grid (${lat.toFixed(2)}, ${lon.toFixed(2)})`,
-    stateName: stateName || "India",
-    latitude: Number(lat.toFixed(4)),
-    longitude: Number(lon.toFixed(4)),
-    ...cpcb,
-    inversion: meteo.currentInversion,
-    hourly48h: meteo.hourly48h,
-    safestVentilation,
-    provenance: {
-      sourceName: waqiAccepted
-        ? "WAQI CPCB Station + Open-Meteo"
-        : "Open-Meteo Live Atmospheric Grid",
-      stationOrGrid,
-      stationDistanceKm: waqi?.stationDistanceKm ?? undefined,
-      updatedAtIst: formatIstTimestamp(),
-      cacheHit: false,
-    },
-  };
-
+  const snapshot = assembleLiveAqiSnapshot(lat, lon, cityName, stateName, meteoResult.value, waqi);
   aqiCache.set(key, snapshot);
   return snapshot;
 }
 
+/** Express router for `/api/aqi` and `/api/aqi/metros`. */
 export const aqiRouter = Router();
+
+aqiRouter.all("/", requireHttpMethods(["GET"]));
+aqiRouter.all("/metros", requireHttpMethods(["GET"]));
 
 aqiRouter.get("/", async (req, res) => {
   const parsed = AqiQuerySchema.safeParse(req.query);
@@ -114,7 +101,7 @@ aqiRouter.get("/", async (req, res) => {
       parsed.data.city ?? "",
       parsed.data.state ?? ""
     );
-    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", PUBLIC_TELEMETRY_CACHE);
     res.json(snapshot);
   } catch {
     res.status(502).json({
@@ -153,6 +140,6 @@ aqiRouter.get("/metros", async (_req, res) => {
     return;
   }
 
-  res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", PUBLIC_TELEMETRY_CACHE);
   res.json({ metros, updatedAtIst: formatIstTimestamp() });
 });

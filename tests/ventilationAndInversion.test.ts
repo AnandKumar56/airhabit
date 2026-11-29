@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+// @vitest-environment node
+import { expect, test } from "vitest";
 import { classifyInversionRisk } from "../src/lib/aqi/inversionDetector.js";
 import { findSafestVentilationWindow } from "../src/lib/aqi/ventilationWindow.js";
 import type { HourlyPoint, PollutantKey } from "../src/types/aqi.js";
@@ -39,9 +39,9 @@ test("Positive lapse rate + shallow BLH triggers thermal_inversion_lid high risk
     windSpeedKmh: 5,
     humidityPct: 78,
   });
-  assert.equal(res.risk, "high");
-  assert.equal(res.regime, "thermal_inversion_lid");
-  assert.equal(res.lapseDeltaC, 3);
+  expect(res.risk).toBe("high");
+  expect(res.regime).toBe("thermal_inversion_lid");
+  expect(res.lapseDeltaC).toBe(3);
 });
 
 test("Negative lapse rate never falsely reports thermal_inversion_lid even with shallow BLH", () => {
@@ -52,8 +52,8 @@ test("Negative lapse rate never falsely reports thermal_inversion_lid even with 
     windSpeedKmh: 4,
     humidityPct: 45,
   });
-  assert.equal(res.risk, "moderate");
-  assert.equal(res.regime, "shallow_mixing_layer");
+  expect(res.risk).toBe("moderate");
+  expect(res.regime).toBe("shallow_mixing_layer");
 });
 
 test("Corrupted extreme lapse delta exceeding +/-8 C is clamped as sensorAnomaly", () => {
@@ -64,9 +64,9 @@ test("Corrupted extreme lapse delta exceeding +/-8 C is clamped as sensorAnomaly
     windSpeedKmh: 12,
     humidityPct: 40,
   });
-  assert.equal(res.sensorAnomaly, true);
-  assert.equal(res.lapseDeltaC, 0);
-  assert.equal(res.risk, "low");
+  expect(res.sensorAnomaly).toBe(true);
+  expect(res.lapseDeltaC).toBe(0);
+  expect(res.risk).toBe("low");
 });
 
 test("Shallow afternoon mixing with low wind yields moderate shallow_mixing_layer", () => {
@@ -77,8 +77,8 @@ test("Shallow afternoon mixing with low wind yields moderate shallow_mixing_laye
     windSpeedKmh: 6,
     humidityPct: 50,
   });
-  assert.equal(res.risk, "moderate");
-  assert.equal(res.regime, "shallow_mixing_layer");
+  expect(res.risk).toBe("moderate");
+  expect(res.regime).toBe("shallow_mixing_layer");
 });
 
 test("Well-mixed coastal breeze yields low dispersive_mixing", () => {
@@ -89,8 +89,8 @@ test("Well-mixed coastal breeze yields low dispersive_mixing", () => {
     windSpeedKmh: 15,
     humidityPct: 60,
   });
-  assert.equal(res.risk, "low");
-  assert.equal(res.regime, "dispersive_mixing");
+  expect(res.risk).toBe("low");
+  expect(res.regime).toBe("dispersive_mixing");
 });
 
 test("Typical winter diurnal curve selects afternoon trough as safe_cross_ventilate", () => {
@@ -103,9 +103,9 @@ test("Typical winter diurnal curve selects afternoon trough as safe_cross_ventil
     makeHour(21, 195, 240, "high", { pm25SubIndex: 352, naqi: 352 }),
   ];
   const win = findSafestVentilationWindow(hours);
-  assert.equal(win.windowType, "safe_cross_ventilate");
-  assert.equal(win.startLabelIst, "14:00 IST");
-  assert.equal(win.endLabelIst, "15:00 IST");
+  expect(win.windowType).toBe("safe_cross_ventilate");
+  expect(win.startLabelIst).toBe("14:00 IST");
+  expect(win.endLabelIst).toBe("15:00 IST");
 });
 
 test("Persistent Severe episode picks lowest hour with brief_flush_only safety advisory", () => {
@@ -116,8 +116,8 @@ test("Persistent Severe episode picks lowest hour with brief_flush_only safety a
     makeHour(15, 235, 410, "moderate", { pm25SubIndex: 388, naqi: 388 }),
   ];
   const win = findSafestVentilationWindow(hours);
-  assert.equal(win.windowType, "brief_flush_only");
-  assert.equal(win.startLabelIst, "14:00 IST");
+  expect(win.windowType).toBe("brief_flush_only");
+  expect(win.startLabelIst).toBe("14:00 IST");
 });
 
 test("O3-driven afternoon window exposes avgPm25Naqi vs avgOverallNaqi led by o3", () => {
@@ -126,14 +126,17 @@ test("O3-driven afternoon window exposes avgPm25Naqi vs avgOverallNaqi led by o3
     makeHour(13, 23.6, 950, "low", { o3: 124, pm25SubIndex: 39, naqi: 135, lead: "o3" }),
   ];
   const win = findSafestVentilationWindow(hours);
-  assert.equal(win.avgPm25Naqi, 39);
-  assert.equal(win.avgOverallNaqi, 135);
-  assert.equal(win.leadPollutant, "o3");
+  expect(win.avgPm25Naqi).toBe(39);
+  expect(win.avgOverallNaqi).toBe(135);
+  expect(win.leadPollutant).toBe("o3");
 });
 
-test("Handles empty or NaN inputs gracefully without throwing", () => {
+test("Handles empty, single-point, and NaN inputs gracefully without throwing", () => {
   const emptyWin = findSafestVentilationWindow([]);
-  assert.equal(emptyWin.startLabelIst, "13:00 IST");
+  expect(emptyWin.startLabelIst).toBe("13:00 IST");
+
+  const oneWin = findSafestVentilationWindow([makeHour(10, 140, 200, "high", { naqi: 260 })]);
+  expect(oneWin.windowType).toBe("brief_flush_only");
 
   const safeInv = classifyInversionRisk({
     temp2mC: Number.NaN,
@@ -142,6 +145,6 @@ test("Handles empty or NaN inputs gracefully without throwing", () => {
     windSpeedKmh: Number.NaN,
     humidityPct: Number.NaN,
   });
-  assert.equal(safeInv.risk, "moderate");
-  assert.equal(safeInv.regime, "shallow_mixing_layer");
+  expect(safeInv.risk).toBe("moderate");
+  expect(safeInv.regime).toBe("shallow_mixing_layer");
 });

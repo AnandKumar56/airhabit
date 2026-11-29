@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Sliding-window per-IP Express rate limiter backed by bounded LRU buckets.
+ */
+
 import type { NextFunction, Request, Response } from "express";
 import { BoundedLruCache } from "./boundedCache.js";
 
@@ -5,6 +9,14 @@ interface Bucket {
   timestamps: number[];
 }
 
+/**
+ * Creates Express middleware limiting requests per IP within a rolling time window.
+ * Emits 429 Too Many Requests with a standards-compliant `Retry-After` header.
+ *
+ * @param maxRequests Maximum requests allowed per IP inside `windowMs`.
+ * @param windowMs Sliding window duration in milliseconds.
+ * @returns Express middleware handler.
+ */
 export function createRateLimiter(maxRequests: number, windowMs: number) {
   const buckets = new BoundedLruCache<Bucket>(windowMs, 200);
 

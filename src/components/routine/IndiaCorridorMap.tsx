@@ -1,15 +1,22 @@
-import { Bicycle, Table, Train } from "@phosphor-icons/react";
+/**
+ * @fileoverview Lazy-loaded interactive Leaflet map comparing live air quality across
+ * Indian metros paired with an accessible HTML comparison data table.
+ */
+
+import { Table } from "@phosphor-icons/react";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import type { DomainDictionary } from "../../i18n/domainEn";
-import type { UiDictionary } from "../../i18n/en";
-import type { MetroPinReading } from "../../lib/apiClient";
-import type { AqiCategory, LiveAqiSnapshot } from "../../types/aqi";
-import type { CommuteSwapSummary } from "../../types/plan";
-import { createNaqiSvgIcon, markerAriaHandlers } from "./mapHelpers";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import type { DomainDictionary } from "../../i18n/domainEn.js";
+import type { UiDictionary } from "../../i18n/en.js";
+import type { MetroPinReading } from "../../lib/apiClient.js";
+import type { LiveAqiSnapshot } from "../../types/aqi.js";
+import type { CommuteSwapSummary } from "../../types/plan.js";
+import { CommuteSwapBanner } from "./CommuteSwapBanner.js";
+import { MetroMarkersLayer } from "./MetroMarkersLayer.js";
 
-interface IndiaCorridorMapProps {
+/** Props accepted by IndiaCorridorMap. */
+export interface IndiaCorridorMapProps {
   dict: UiDictionary;
   domain: DomainDictionary;
   snapshot: LiveAqiSnapshot | null;
@@ -26,6 +33,7 @@ function MapRecenter({ center }: { center: [number, number] }) {
   return null;
 }
 
+/** Interactive India corridor Leaflet map, commute swap banner, and toggleable metro table. */
 export function IndiaCorridorMap({
   dict,
   domain,
@@ -39,9 +47,6 @@ export function IndiaCorridorMap({
     () => (snapshot ? [snapshot.latitude, snapshot.longitude] : [22.9734, 78.6569]),
     [snapshot]
   );
-  const isOptimalTransit =
-    commuteSwap.currentMode === commuteSwap.recommendedMode ||
-    commuteSwap.dailyCo2SavedGrams === 0;
 
   return (
     <div className="surface-card p-4 sm:p-6 space-y-5">
@@ -73,97 +78,18 @@ export function IndiaCorridorMap({
           >
             <MapRecenter center={center} />
             <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {metros.map((m) => {
-              const isActive =
-                snapshot !== null &&
-                Math.abs(snapshot.latitude - m.latitude) < 0.15 &&
-                Math.abs(snapshot.longitude - m.longitude) < 0.15;
-              const cat = domain.categories[m.category as AqiCategory] ?? m.category;
-              const markerLabel = `${m.cityName}: CPCB NAQI ${m.naqi}`;
-              return (
-                <Marker
-                  key={m.cityName}
-                  position={[m.latitude, m.longitude]}
-                  icon={createNaqiSvgIcon(m.naqi, m.categoryHex, isActive)}
-                  title={markerLabel}
-                  alt={markerLabel}
-                  eventHandlers={markerAriaHandlers(markerLabel)}
-                >
-                  <Popup>
-                    <div className="space-y-1 text-xs">
-                      <div className="font-semibold text-[#141615]">{m.cityName}</div>
-                      <div className="font-telemetry">{domain.naqiCol} {m.naqi} ({cat})</div>
-                      <div>{domain.pm25Col}: {m.pm25} {"\u00b5g/m\u00b3"}</div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectMetro(m)}
-                        className="mt-1 rounded bg-[#141615] px-2.5 py-1 text-[11px] font-medium text-[#FFFFFF] cursor-pointer"
-                      >
-                        {domain.inspectCityBtn}
-                      </button>
-                    </div>
-                  </Popup>
-                </Marker>
-              );
-            })}
-            {snapshot &&
-              !metros.some(
-                (m) =>
-                  Math.abs(snapshot.latitude - m.latitude) < 0.15 &&
-                  Math.abs(snapshot.longitude - m.longitude) < 0.15
-              ) && (
-                <Marker
-                  position={[snapshot.latitude, snapshot.longitude]}
-                  icon={createNaqiSvgIcon(snapshot.naqi, snapshot.categoryHex, true)}
-                  title={`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`}
-                  alt={`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`}
-                  eventHandlers={markerAriaHandlers(`${snapshot.cityName}: CPCB NAQI ${snapshot.naqi}`)}
-                >
-                  <Popup>
-                    <div className="text-xs font-semibold">
-                      {snapshot.cityName}: {domain.naqiCol} {snapshot.naqi} (
-                      {domain.categories[snapshot.category] ?? snapshot.category})
-                    </div>
-                  </Popup>
-                </Marker>
-              )}
+            <MetroMarkersLayer
+              domain={domain}
+              snapshot={snapshot}
+              metros={metros}
+              onSelectMetro={onSelectMetro}
+            />
           </MapContainer>
         </div>
         <p className="text-[11px] text-[#4F5451]">Map data: OpenStreetMap contributors | Leaflet</p>
       </div>
 
-      <div className="recessed-panel p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div className="flex items-center gap-2">
-          <Train size={18} weight="duotone" className="text-[#1E6B4F]" aria-hidden="true" />
-          <div>
-            {isOptimalTransit ? (
-              <>
-                <div className="font-semibold text-[#141615]">{domain.optimalTransitHeadline}</div>
-                <div className="text-[#4F5451]">{domain.optimalTransitSub}</div>
-              </>
-            ) : (
-              <>
-                <div className="font-semibold text-[#141615]">
-                  {domain.swapVerb} {domain.commuteShort[commuteSwap.currentMode]} {domain.swapTo}{" "}
-                  {domain.commuteShort[commuteSwap.recommendedMode]}
-                </div>
-                <div className="text-[#4F5451]">
-                  {domain.dropsEmissionsFrom} {commuteSwap.currentDailyCo2Grams} g{" "}
-                  {domain.swapTo} {commuteSwap.recommendedDailyCo2Grams} g CO2
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 font-telemetry font-semibold text-[#1E6B4F]">
-          <Bicycle size={16} weight="duotone" aria-hidden="true" />
-          <span>
-            {isOptimalTransit
-              ? `${commuteSwap.currentDailyCo2Grams} ${domain.optimalDailyUnit}`
-              : `-${commuteSwap.dailyCo2SavedGrams} ${dict.gPerDayUnit}`}
-          </span>
-        </div>
-      </div>
+      <CommuteSwapBanner dict={dict} domain={domain} commuteSwap={commuteSwap} />
 
       {showTable && (
         <div className="overflow-x-auto border-t border-[#E2DFD7] pt-3">
@@ -171,20 +97,33 @@ export function IndiaCorridorMap({
             <caption className="sr-only">{dict.mapCaption}</caption>
             <thead>
               <tr className="border-b border-[#E2DFD7] text-[#4F5451]">
-                <th scope="col" className="py-2 pr-3 font-semibold">{domain.cityCol}</th>
-                <th scope="col" className="py-2 pr-3 font-semibold">{domain.naqiCol}</th>
-                <th scope="col" className="py-2 pr-3 font-semibold">{domain.pm25Col}</th>
-                <th scope="col" className="py-2 font-semibold">{domain.actionCol}</th>
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {domain.cityCol}
+                </th>
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {domain.naqiCol}
+                </th>
+                <th scope="col" className="py-2 pr-3 font-semibold">
+                  {domain.pm25Col}
+                </th>
+                <th scope="col" className="py-2 font-semibold">
+                  {domain.actionCol}
+                </th>
               </tr>
             </thead>
             <tbody>
               {metros.map((m) => (
                 <tr key={m.cityName} className="border-b border-[#EFECE4]">
                   <td className="py-2 pr-3 font-medium text-[#141615]">{m.cityName}</td>
-                  <td className="py-2 pr-3 font-telemetry font-semibold" style={{ color: m.categoryHex }}>
+                  <td
+                    className="py-2 pr-3 font-telemetry font-semibold"
+                    style={{ color: m.categoryHex }}
+                  >
                     {m.naqi}
                   </td>
-                  <td className="py-2 pr-3 font-telemetry">{m.pm25} {"\u00b5g/m\u00b3"}</td>
+                  <td className="py-2 pr-3 font-telemetry">
+                    {m.pm25} {"\u00b5g/m\u00b3"}
+                  </td>
                   <td className="py-2">
                     <button
                       type="button"
